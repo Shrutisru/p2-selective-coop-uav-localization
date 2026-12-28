@@ -1,0 +1,66 @@
+{
+  "sequences": [
+    "default_3_random_0",
+    "default_3_random_0b",
+    "cirObstacles_3_random_0"
+  ],
+  "frozen_visual_params": {
+    "z_crit": -4.5,
+    "temp_z": 0.5,
+    "tau_off": 0.35,
+    "tau_on": 0.7,
+    "confirm_k": 2
+  },
+  "asymmetric_summary": {
+    "Independent VO": {
+      "mean_agg_rmse": 1.3202405237940913,
+      "std_agg_rmse": 0.7484737488637626,
+      "mean_ifo003_rmse": 1.972232650187766,
+      "mean_pr3": 0.6656858942565415,
+      "neg_transfer_rate_pct": 0.0
+    },
+    "Equal-Weight UWB": {
+      "mean_agg_rmse": 1.3481563409595927,
+      "std_agg_rmse": 0.7644893424413941,
+      "mean_ifo003_rmse": 1.9174479977820398,
+      "mean_pr3": 0.8467020023741235,
+      "neg_transfer_rate_pct": 80.0
+    },
+    "Soft-Weighted (Vis)": {
+      "mean_agg_rmse": 0.9972141677880889,
+      "std_agg_rmse": 0.548672949720601,
+      "mean_ifo003_rmse": 1.4173048541007718,
+      "mean_pr3": 3.285866274081521,
+      "neg_transfer_rate_pct": 73.33333333333333
+    },
+    "Cal-Selective (RW)": {
+      "mean_agg_rmse": 0.990717463567074,
+      "std_agg_rmse": 0.4971255701434837,
+      "mean_ifo003_rmse": 1.4034931584349404,
+      "mean_pr3": 3.1339826873692127,
+      "neg_transfer_rate_pct": 73.33333333333333
+    },
+    "Cal-Selective (CV)": {
+      "mean_agg_rmse": 1.0661854821805588,
+      "std_agg_rmse": 0.5790499405168379,
+      "mean_ifo003_rmse": 1.5707046576485104,
+      "mean_pr3": 1.9964609125846802,
+      "neg_transfer_rate_pct": 66.66666666666666
+    },
+    "Cal-Sel (CV+UWB-het)": {
+      "mean_agg_rmse": 1.0581675359162082,
+      "std_agg_rmse": 0.5891351795499729,
+      "mean_ifo003_rmse": 1.5530859510047568,
+      "mean_pr3": 2.0044431605108497,
+      "neg_transfer_rate_pct": 66.66666666666666
+    },
+    "Oracle-Sel (CV,exact)": {
+      "mean_agg_rmse": 1.1241595249385028,
+      "std_agg_rmse": 0.6345944046926051,
+      "mean_ifo003_rmse": 1.715847767916305,
+      "mean_pr3": 2.165004364446023,
+      "neg_transfer_rate_pct": 73.33333333333333
+    }
+  },
+  "num_rows": 203
+}

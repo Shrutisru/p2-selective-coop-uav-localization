@@ -1,0 +1,42 @@
+==============================================================================================================================
+STEP 3b: DEBOUNCE & Z_CRIT ABLATION (POLICY: selective_cv + UWB-het, NO HOLD-OUT RE-FITTING)
+==============================================================================================================================
+Config                  |    FPR |    TPR |   Lag |     ECE | Sc(a) Agg | Sc(b) Agg | ifo003 |   PR3 |  |d1|, |d2| vs 2-UAV
+---------------------------------------------------------------------------------------------------------------------------
+z=-3.5, tau=0.50, k=1   |  1.49% | 99.83% |  0.1s | 0.01956 |     0.396 |     0.614 |  0.805 |  2.32 | 0.083189, 0.175324
+z=-3.5, tau=0.25, k=2   |  0.28% | 99.50% |  0.3s | 0.01956 |     0.410 |     0.561 |  0.827 |  2.37 | 0.000128, 0.000640
+z=-3.5, tau=0.25, k=3   |  0.00% | 99.34% |  0.4s | 0.01956 |     0.320 |     0.560 |  0.825 |  2.36 | 0.000535, 0.000171
+z=-4.5, tau=0.35, k=2   |  0.00% | 99.50% |  0.3s | 0.00519 |     0.320 |     0.561 |  0.827 |  2.37 | 0.000128, 0.000640
+z=-5.0, tau=0.35, k=2   |  0.00% | 99.50% |  0.3s | 0.00227 |     0.320 |     0.561 |  0.827 |  2.37 | 0.000128, 0.000640
+
+================================================================================
+STORAGE CHECK FOR STEP 4 MULTI-SEQUENCE DOWNLOADS
+================================================================================
+  Google Drive    : free=107.96 GB / total=120.94 GB
+  Colab Local SSD : free=113.65 GB / total=120.94 GB
+
+=== scripts/02a_extract_vo.py CLI & key functions ===
+  split. In Scenario (b), fog + low-light degradation is applied to ifo003 ONLY on
+  from src.degradation.transforms import apply_fog_and_low_light
+  def kabsch_se3(src: np.ndarray, dst: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+  def path_length(xyz: np.ndarray) -> float:
+  def _triangulate_stereo_klt(
+  def run_stereo_vo(
+  degrade_after_t: float | None = None,
+  desc_label = "degraded-holdout" if degrade_after_t is not None else "clean"
+  if degrade_after_t is not None and ts > degrade_after_t:
+  img_l = apply_fog_and_low_light(img_l, fog_severity=0.84, low_light_gain=0.22, gamma=2.8, noise_std=14.0, rng=rng)
+  img_r = apply_fog_and_low_light(img_r, fog_severity=0.84, low_light_gain=0.22, gamma=2.8, noise_std=14.0, rng=rng)
+  def align_and_save(
+  def parse_args() -> argparse.Namespace:
+  parser.add_argument("--seq-dir", type=Path, default=Path("data/raw/default_3_random_0"))
+  parser.add_argument("--out-dir", type=Path, default=Path("data/processed/default_3_random_0"))
+  parser.add_argument("--cal-frac", type=float, default=0.25)
+  parser.add_argument("--stride", type=int, default=3, help="Keyframe stride on 30 Hz stereo pairs (default: 3 -> ~10 Hz).")
+  def main() -> int:
+  vo_clean = run_stereo_vo(pairs, k_mat, baseline_m, degrade_after_t=None)
+  align_and_save(vo_clean, pos_gt, t_split, args.out_dir / "degraded" / f"{r}.npz")
+  print(f"Processing {r} (degraded holdout > {t_split:.3f}s: fog + low-light)...")
+  vo_deg = run_stereo_vo(pairs, k_mat, baseline_m, degrade_after_t=t_split, seed=123)
+  st_d = align_and_save(vo_deg, pos_gt, t_split, args.out_dir / "degraded" / f"{r}.npz")
+  f"  {r} [degraded]: cal_RMSE={st_d['cal_rmse']:.3f} m | holdout_RMSE={st_d['hold_rmse']:.3f} m | "

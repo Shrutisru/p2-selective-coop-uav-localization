@@ -1,0 +1,67 @@
+/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+Benchmarking 3 MILUV sequences: ['default_3_random_0', 'default_3_random_0b', 'cirObstacles_3_random_0']
+
+======================================================================================================================
+SEQ: default_3_random_0 | cal=[1.2,21.3]s | hold=[21.3,81.6]s | uwb_msgs=1,983 | uwb_sig=0.347m | vo_sig=0.0080m | alpha=0.971
+======================================================================================================================
+Condition               |  Indep |  Equal |   Soft |  CalCV | CalCV+H | Oracle |    ifo3(E->H) | PR3(H) |      FPR/TPR/Lag
+----------------------------------------------------------------------------------------------------------------------
+clean                   |  0.438 |  0.319 |  0.339 |  0.319 |   0.320 |  0.319 |  0.37-> 0.36 |   1.11 |  0.0%/   n/a/ n/a
+severe_fog              |  1.312 |  1.512 |  0.625 |  0.576 |   0.561 |  0.574 |  2.28-> 0.83 |   2.37 |  0.0%/ 99.5%/0.3s
+mild_fog_lowlight       |  0.430 |  0.376 |  0.491 |  0.567 |   0.493 |  0.574 |  0.45-> 0.65 |   2.06 |  0.0%/ 60.2%/0.3s
+motion_blur             |  0.463 |  0.389 |  0.404 |  0.416 |   0.412 |  0.574 |  0.45-> 0.51 |   1.34 |  0.0%/ 17.7%/0.8s
+intermittent_fog        |  2.141 |  2.212 |  0.962 |  0.954 |   0.918 |  0.971 |  3.64-> 1.48 |   2.14 |  1.0%/ 98.0%/0.2s
+clean+uwb_nlos10        |  0.438 |  0.324 |  0.348 |  0.324 |   0.325 |  0.324 |  0.38-> 0.38 |   1.11 |  0.0%/   n/a/ n/a
+severe_fog+uwb_nlos10   |  1.312 |  1.520 |  0.671 |  0.599 |   0.585 |  0.590 |  2.31-> 0.88 |   2.45 |  0.0%/ 99.5%/0.3s
+
+======================================================================================================================
+SEQ: default_3_random_0b | cal=[1.2,24.0]s | hold=[24.0,92.7]s | uwb_msgs=2,252 | uwb_sig=0.265m | vo_sig=0.0080m | alpha=0.965
+======================================================================================================================
+Condition               |  Indep |  Equal |   Soft |  CalCV | CalCV+H | Oracle |    ifo3(E->H) | PR3(H) |      FPR/TPR/Lag
+----------------------------------------------------------------------------------------------------------------------
+clean                   |  0.378 |  0.347 |  0.371 |  0.361 |   0.362 |  0.347 |  0.33-> 0.32 |   1.24 |  1.2%/   n/a/ n/a
+severe_fog              |  1.298 |  1.523 |  0.684 |  0.734 |   0.729 |  0.592 |  2.36-> 1.09 |   2.83 |  1.7%/ 99.6%/0.3s
+mild_fog_lowlight       |  0.484 |  0.420 |  0.541 |  0.581 |   0.581 |  0.592 |  0.41-> 0.91 |   2.69 |  1.7%/ 77.3%/0.3s
+motion_blur             |  0.357 |  0.344 |  0.493 |  0.641 |   0.640 |  0.592 |  0.36-> 0.93 |   2.09 |  1.7%/ 32.0%/0.3s
+intermittent_fog        |  3.090 |  2.968 |  1.920 |  1.933 |   1.974 |  1.782 |  5.04-> 3.24 |   2.60 |  2.3%/ 97.6%/0.2s
+clean+uwb_nlos10        |  0.378 |  0.350 |  0.375 |  0.352 |   0.353 |  0.350 |  0.33-> 0.32 |   1.24 |  1.2%/   n/a/ n/a
+severe_fog+uwb_nlos10   |  1.298 |  1.511 |  0.667 |  0.766 |   0.758 |  0.617 |  2.38-> 1.15 |   2.76 |  1.7%/ 99.6%/0.3s
+
+  [ZERO-SHOT TRANSFER from default_3_random_0 -> default_3_random_0b (NO recalibration)]
+    clean                | Equal=0.348 | CalCV+H(ZS)=0.388 | Oracle=0.348 | FPR=0.24%, TPR=n/a
+    severe_fog           | Equal=1.568 | CalCV+H(ZS)=0.650 | Oracle=0.588 | FPR=0.36%, TPR= 99.6%
+    mild_fog_lowlight    | Equal=0.419 | CalCV+H(ZS)=0.525 | Oracle=0.588 | FPR=0.36%, TPR= 65.4%
+    intermittent_fog     | Equal=2.937 | CalCV+H(ZS)=1.775 | Oracle=1.733 | FPR=1.16%, TPR= 97.6%
+
+======================================================================================================================
+SEQ: cirObstacles_3_random_0 | cal=[1.0,20.4]s | hold=[20.4,78.9]s | uwb_msgs=92 | uwb_sig=0.329m | vo_sig=0.0080m | alpha=0.956
+======================================================================================================================
+Condition               |  Indep |  Equal |   Soft |  CalCV | CalCV+H | Oracle |    ifo3(E->H) | PR3(H) |      FPR/TPR/Lag
+----------------------------------------------------------------------------------------------------------------------
+clean                   |  1.008 |  0.987 |  0.985 |  0.987 |   0.986 |  0.987 |  0.48-> 0.48 |   1.10 |  0.0%/   n/a/ n/a
+severe_fog              |  1.690 |  1.613 |  1.572 |  1.886 |   1.879 |  1.887 |  2.25-> 2.83 |   1.36 |  0.0%/ 99.5%/0.3s
+mild_fog_lowlight       |  1.165 |  1.085 |  1.164 |  1.420 |   1.431 |  1.887 |  0.77-> 1.92 |   1.33 |  0.0%/ 75.0%/0.3s
+motion_blur             |  1.041 |  0.997 |  1.197 |  1.133 |   1.146 |  1.887 |  0.49-> 1.20 |   1.22 |  0.0%/ 28.2%/0.3s
+intermittent_fog        |  2.033 |  2.141 |  1.462 |  1.815 |   1.798 |  1.770 |  3.32-> 2.66 |   1.42 |  1.0%/ 98.0%/0.2s
+clean+uwb_nlos10        |  1.008 |  0.984 |  0.981 |  0.984 |   0.983 |  0.984 |  0.48-> 0.49 |   1.10 |  0.0%/   n/a/ n/a
+severe_fog+uwb_nlos10   |  1.690 |  1.611 |  2.104 |  1.972 |   1.965 |  1.972 |  2.25-> 3.00 |   1.42 |  0.0%/ 99.5%/0.3s
+
+  [ZERO-SHOT TRANSFER from default_3_random_0 -> cirObstacles_3_random_0 (NO recalibration)]
+    clean                | Equal=0.984 | CalCV+H(ZS)=0.984 | Oracle=0.984 | FPR=0.00%, TPR=n/a
+    severe_fog           | Equal=1.597 | CalCV+H(ZS)=1.936 | Oracle=1.917 | FPR=0.00%, TPR= 99.5%
+    mild_fog_lowlight    | Equal=1.083 | CalCV+H(ZS)=1.393 | Oracle=1.917 | FPR=0.00%, TPR= 73.5%
+    intermittent_fog     | Equal=2.125 | CalCV+H(ZS)=1.649 | Oracle=1.612 | FPR=1.03%, TPR= 98.0%
+
+==========================================================================================
+AGGREGATE SUMMARY ACROSS 3 SEQUENCES × ASYMMETRIC DEGRADATIONS (n=15 runs)
+==========================================================================================
+  Independent VO          | mean Agg=1.320 ± 0.748 m | mean ifo003=1.972 m | mean PR3=0.67 | NegTransfer= 0.0%
+  Equal-Weight UWB        | mean Agg=1.348 ± 0.764 m | mean ifo003=1.917 m | mean PR3=0.85 | NegTransfer=80.0%
+  Soft-Weighted (Vis)     | mean Agg=0.997 ± 0.549 m | mean ifo003=1.417 m | mean PR3=3.29 | NegTransfer=73.3%
+  Cal-Selective (RW)      | mean Agg=0.991 ± 0.497 m | mean ifo003=1.403 m | mean PR3=3.13 | NegTransfer=73.3%
+  Cal-Selective (CV)      | mean Agg=1.066 ± 0.579 m | mean ifo003=1.571 m | mean PR3=2.00 | NegTransfer=66.7%
+  Cal-Sel (CV+UWB-het)    | mean Agg=1.058 ± 0.589 m | mean ifo003=1.553 m | mean PR3=2.00 | NegTransfer=66.7%
+  Oracle-Sel (CV,exact)   | mean Agg=1.124 ± 0.635 m | mean ifo003=1.716 m | mean PR3=2.17 | NegTransfer=73.3%
+
+Saved: /content/p2-selective-coop-uav-localization/results/logs/04_multi_seq_table.csv, /content/p2-selective-coop-uav-localization/results/logs/04_multi_seq_metrics.json, and figures in /content/p2-selective-coop-uav-localization/results/figures
