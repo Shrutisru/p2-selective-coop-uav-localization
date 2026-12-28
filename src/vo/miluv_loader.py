@@ -181,14 +181,16 @@ def load_uwb_ranges(
     t_max: Optional[float] = None,
     tag_to_robot: Optional[dict[int, str]] = None,
 ) -> pd.DataFrame:
-    """Load UWB range measurements, mapped to robot IDs and filtered by time."""
+    """Load UWB range measurements across ALL robots and deduplicate shared transactions."""
     if tag_to_robot is None:
         tag_to_robot = load_tag_to_robot()
 
-    # In MILUV, each robot's uwb_range.csv logs the network's ranging transactions.
-    # Reading the first available file avoids duplicating identical network transactions;
-    # we still drop any exact duplicate (timestamp, from_id, to_id) rows.
-    cols = ["timestamp", "from_id", "to_id", "range", "fpp1", "fpp2", "gt_range", "range_raw"]
+    # In MILUV, each robot's uwb_range.csv logs transactions involving THAT robot only.
+    # Reading all robots and deduplicating recovers all inter-UAV pairs (e.g., ifo002<->ifo003).
+    cols = [
+        "timestamp", "from_id", "to_id", "range", "range_raw", "gt_range",
+        "bias", "bias_raw", "std", "fpp1", "fpp2", "skew1", "skew2",
+    ]
     df_list = []
     for robot_id in robots:
         csv_path = seq_dir / robot_id / "uwb_range.csv"
@@ -196,7 +198,6 @@ def load_uwb_ranges(
             available = pd.read_csv(csv_path, nrows=0).columns.tolist()
             usecols = [c for c in cols if c in available]
             df_list.append(pd.read_csv(csv_path, usecols=usecols))
-            break
 
     if not df_list:
         raise FileNotFoundError(f"No uwb_range.csv found under {seq_dir} for {robots}")
@@ -217,9 +218,13 @@ def load_uwb_ranges(
     if t_max is not None:
         df = df[df["timestamp"] <= t_max]
 
+    df = df.copy()
+    df["_ts_key"] = df["timestamp"].round(6)
     df = (
-        df.sort_values("timestamp")
-        .drop_duplicates(subset=["timestamp", "from_id", "to_id"])
+        df.sort_values(["_ts_key", "from_id", "to_id"])
+        .drop_duplicates(subset=["_ts_key", "from_id", "to_id"])
+        .drop(columns=["_ts_key"])
         .reset_index(drop=True)
     )
     return df
+

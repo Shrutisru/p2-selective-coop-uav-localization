@@ -1,0 +1,34 @@
+/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+Holdout: [21.294, 81.593] s (dur=60.300 s) | VO mode: stereo_klt_pnp
+Leak-free calibration ([1.19, 21.29] s): uwb_sigma=0.3469 m | vo_step_std_raw=0.0030 m | base_vo_sigma=0.0080 m
+Holdout UWB breakdown: 1,983 inter-UAV rows (ALL robots merged) | 2,985 anchor-UAV rows (excluded)
+  Inter-UAV pairs: 1,983 msgs (ifo001<->ifo002:658, ifo001<->ifo003:659, ifo002<->ifo003:666)
+
+==============================================================================================================================
+SCENARIO: (a) All 3 Agents Clean | Holdout UWB inter-UAV msgs: 1,983
+==============================================================================================================================
+Method                   |  ifo001 |  ifo002 |  ifo003 |    Agg | PathRatio (1,2,3) |  Neg. Transfer (1,2) |   sym/dir/rej |   minEig
+-------------------------------------------------------------------------------------------------------------------------------------
+1. Independent VO        |   0.439 |   0.466 |   0.406 |  0.438 |  0.93, 1.08, 1.06 |             baseline |         0/0/0 |  1.4e-02
+2. Equal-Weight UWB      |   0.318 |   0.267 |   0.366 |  0.319 |  0.97, 1.10, 1.11 |  NO (-0.121, -0.199) |      1976/0/3 |  1.4e-03
+3. Oracle-Weighted       |   0.302 |   0.257 |   0.358 |  0.309 |  1.06, 1.13, 1.16 |  NO (-0.137, -0.208) |      1976/0/3 |  1.6e-03
+4a. Oracle-Sel (e>0.5m)  |   0.743 |   0.495 |   0.558 |  0.608 |  1.44, 1.57, 1.32 | YES (+0.304, +0.029) |  1330/319/330 |  1.4e-03
+4b. Oracle-Sel (exact)   |   0.318 |   0.267 |   0.366 |  0.319 |  0.97, 1.10, 1.11 |  NO (-0.121, -0.199) |      1976/0/3 |  1.4e-03
+
+==============================================================================================================================
+SCENARIO: (b) Asymmetric Degradation (ifo001 & ifo002 Clean, ifo003 Fog+Low-Light Holdout) | Holdout UWB inter-UAV msgs: 1,983
+==============================================================================================================================
+Method                   |  ifo001 |  ifo002 |  ifo003 |    Agg | PathRatio (1,2,3) |  Neg. Transfer (1,2) |   sym/dir/rej |   minEig
+-------------------------------------------------------------------------------------------------------------------------------------
+1. Independent VO        |   0.439 |   0.466 |   2.180 |  1.312 |  0.93, 1.08, 0.25 |             baseline |         0/0/0 |  1.4e-02
+2. Equal-Weight UWB      |   0.771 |   1.041 |   2.276 |  1.512 |  1.07, 1.17, 0.63 | YES (+0.332, +0.575) |    1787/0/192 |  1.5e-03
+3. Oracle-Weighted       |   0.337 |   0.452 |   1.232 |  0.782 |  1.04, 1.13, 1.67 |  NO (-0.102, -0.014) |      1977/0/2 |  1.7e-03
+4a. Oracle-Sel (e>0.5m)  |   0.455 |   0.352 |   1.613 |  0.989 |  1.14, 1.25, 2.19 | YES (+0.016, -0.114) |   444/993/542 |  1.7e-03
+4b. Oracle-Sel (exact)   |   0.367 |   0.354 |   0.918 |  0.606 |  0.96, 1.08, 3.95 |  NO (-0.073, -0.112) |    657/1322/0 |  1.7e-03
+
+[Exact Directional-Isolation Invariant: 4b Oracle-Sel(exact) vs Clean 2-UAV Fusion (ifo001, ifo002 only)]
+  2-UAV ref: ifo001=0.3666 m, ifo002=0.3537 m
+  |delta_ifo001| = 0.000000 m | |delta_ifo002| = 0.000000 m
+  PASS (MACHINE PRECISION): ZERO information leaked from degraded ifo003 to clean agents.
+

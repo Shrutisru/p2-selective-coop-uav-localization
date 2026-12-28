@@ -1,4 +1,4 @@
-"""Cooperative multi-UAV EKF range fusion with bounded covariance & strict asymmetric gating."""
+"""Cooperative multi-UAV EKF range fusion with PSD-safe covariance & strict asymmetric gating."""
 
 from __future__ import annotations
 
@@ -26,6 +26,17 @@ def _path_length(xyz: np.ndarray) -> float:
     return float(np.sum(np.linalg.norm(np.diff(xyz, axis=0), axis=1)))
 
 
+def _cap_covariance_psd(p_cov: np.ndarray, n_robots: int, max_var: float) -> None:
+    """Cap per-robot variance via congruence scaling D @ P @ D (preserves symmetry & PSD)."""
+    for i in range(n_robots):
+        sl = slice(3 * i, 3 * i + 3)
+        max_d = float(np.max(np.diag(p_cov[sl, sl])))
+        if max_d > max_var:
+            s = float(np.sqrt(max_var / max_d))
+            p_cov[sl, :] *= s
+            p_cov[:, sl] *= s
+
+
 def run_cooperative_fusion(
     vo_by_robot: dict[str, dict[str, np.ndarray]],
     uwb_df: pd.DataFrame,
@@ -34,12 +45,17 @@ def run_cooperative_fusion(
     t_hold_end: float,
     mode: FusionMode,
     grid_hz: float = 10.0,
-    uwb_sigma: float = 0.18,
-    base_vo_sigma: float = 0.04,
-    max_vo_sigma: float = 0.35,
-    max_pos_std: float = 3.0,
+    uwb_sigma: float = 0.34,
+    base_vo_sigma: float = 0.011,
+    init_pos_std: float = 0.12,
+    max_vo_sigma: float = 0.15,
+    degraded_vo_sigma: float = 0.12,
+    max_pos_std: float = 2.5,
     nis_gate: float = 16.0,
-    oracle_err_thresh: float = 1.0,
+    nis_gate_degraded: float = 36.0,
+    huber_delta: float = 0.45,
+    oracle_err_thresh: float = 0.5,
+    unreliable_mask: dict[str, np.ndarray] | None = None,
 ) -> dict[str, dict[str, np.ndarray | float]]:
     """Run cooperative localization on the holdout segment under the selected fusion mode."""
     n_robots = len(robots)
@@ -48,10 +64,11 @@ def run_cooperative_fusion(
     t_grid = np.arange(t_hold_start, t_hold_end, dt, dtype=np.float64)
     n_steps = len(t_grid)
 
-    pos_vo = {}
-    pos_gt = {}
-    local_err = {}
-    local_step_err = {}
+    pos_vo: dict[str, np.ndarray] = {}
+    pos_gt: dict[str, np.ndarray] = {}
+    local_err: dict[str, np.ndarray] = {}
+    local_step_err: dict[str, np.ndarray] = {}
+
     for r in robots:
         d = vo_by_robot[r]
         t_src = d["timestamps"]
@@ -62,14 +79,30 @@ def run_cooperative_fusion(
 
         raw_err = np.linalg.norm(p_est - p_gt, axis=1)
         local_err[r] = pd.Series(raw_err).rolling(window=10, min_periods=1).mean().to_numpy()
-        # Incremental step error (used for bounded process noise scaling in oracle_weighted)
         step_est = np.vstack([np.zeros((1, 3)), np.diff(p_est, axis=0)])
         step_gt = np.vstack([np.zeros((1, 3)), np.diff(p_gt, axis=0)])
         step_diff = np.linalg.norm(step_est - step_gt, axis=1)
         local_step_err[r] = pd.Series(step_diff).rolling(window=10, min_periods=1).mean().to_numpy()
 
+    if unreliable_mask is not None:
+        rel_flags = np.ones((n_steps, n_robots), dtype=bool)
+        for i, r in enumerate(robots):
+            if r in unreliable_mask:
+                m = np.asarray(unreliable_mask[r], dtype=bool)
+                if len(m) != n_steps:
+                    raise ValueError(f"unreliable_mask[{r}] length {len(m)} != {n_steps}")
+                rel_flags[:, i] = ~m
+    else:
+        rel_flags = np.column_stack(
+            [local_err[r] < oracle_err_thresh for r in robots]
+        )
+
     uwb_hold = uwb_df[
-        (uwb_df["timestamp"] >= t_hold_start) & (uwb_df["timestamp"] <= t_hold_end)
+        (uwb_df["timestamp"] >= t_hold_start)
+        & (uwb_df["timestamp"] <= t_hold_end)
+        & uwb_df["from_robot"].isin(robots)
+        & uwb_df["to_robot"].isin(robots)
+        & (uwb_df["from_robot"] != uwb_df["to_robot"])
     ].copy()
     uwb_t = uwb_hold["timestamp"].to_numpy(dtype=np.float64)
     step_indices = np.clip(np.round((uwb_t - t_hold_start) / dt).astype(int), 0, n_steps - 1)
@@ -80,95 +113,116 @@ def run_cooperative_fusion(
         uwb_by_step[k_step].append((i, j, float(row["range"])))
 
     x = np.concatenate([pos_vo[r][0] for r in robots])
-    p_cov = np.eye(3 * n_robots, dtype=np.float64) * (0.20 ** 2)
+    p_cov = np.eye(3 * n_robots, dtype=np.float64) * (init_pos_std ** 2)
     r_meas = uwb_sigma ** 2
     max_var = max_pos_std ** 2
+    eye3 = np.eye(3, dtype=np.float64)
+    eye3n = np.eye(3 * n_robots, dtype=np.float64)
 
     traj_est = np.zeros((n_steps, n_robots, 3), dtype=np.float64)
     traj_est[0] = x.reshape(n_robots, 3)
 
+    n_total = 0
+    n_sym = 0
+    n_dir = 0
+    n_rej = 0
+    min_eig = float(np.linalg.eigvalsh(p_cov)[0])
+
     for k in range(1, n_steps):
-        # 1. VO odometry prediction with bounded covariance inflation
+        is_rel = rel_flags[k]
+
+        # 1. VO prediction
         for i, r in enumerate(robots):
             sl = slice(3 * i, 3 * i + 3)
-            delta = pos_vo[r][k] - pos_vo[r][k - 1]
-            x[sl] = x[sl] + delta
+            x[sl] = x[sl] + (pos_vo[r][k] - pos_vo[r][k - 1])
 
             if mode == "oracle_weighted":
                 sigma_i = float(np.clip(base_vo_sigma + local_step_err[r][k], base_vo_sigma, max_vo_sigma))
+            elif mode == "oracle_selective" and not is_rel[i]:
+                sigma_i = degraded_vo_sigma
             else:
                 sigma_i = base_vo_sigma
-            p_cov[sl, sl] += (sigma_i ** 2) * np.eye(3)
 
-            # Cap per-axis variance to prevent covariance explosion on rank-1 updates
-            for d_idx in range(3 * i, 3 * i + 3):
-                if p_cov[d_idx, d_idx] > max_var:
-                    p_cov[d_idx, d_idx] = max_var
+            p_cov[sl, sl] += (sigma_i ** 2) * eye3
+
+        # Guarantee block isolation of unreliable robots (exact principal submatrices -> PSD)
+        if mode == "oracle_selective":
+            for i in range(n_robots):
+                if not is_rel[i]:
+                    sl_i = slice(3 * i, 3 * i + 3)
+                    for o in range(n_robots):
+                        if o != i:
+                            sl_o = slice(3 * o, 3 * o + 3)
+                            p_cov[sl_i, sl_o] = 0.0
+                            p_cov[sl_o, sl_i] = 0.0
+
+        _cap_covariance_psd(p_cov, n_robots, max_var)
 
         # 2. UWB range updates
         if mode != "independent":
             for i, j, z_range in uwb_by_step[k]:
+                n_total += 1
                 sl_i = slice(3 * i, 3 * i + 3)
                 sl_j = slice(3 * j, 3 * j + 3)
                 diff = x[sl_i] - x[sl_j]
                 dist = float(np.linalg.norm(diff))
-                if dist < 1e-4:
+                if dist < 0.05:
+                    n_rej += 1
                     continue
                 innov = z_range - dist
                 u_vec = diff / dist
 
                 if mode == "oracle_selective":
-                    rel_i = float(local_err[robots[i]][k]) < oracle_err_thresh
-                    rel_j = float(local_err[robots[j]][k]) < oracle_err_thresh
+                    rel_i = bool(is_rel[i])
+                    rel_j = bool(is_rel[j])
                     if not rel_i and not rel_j:
+                        n_rej += 1
                         continue
 
-                    if rel_i and not rel_j:
-                        # Strict directional update: i is untouched (state & covariance)
-                        p_ii = p_cov[sl_i, sl_i]
-                        p_jj = p_cov[sl_j, sl_j]
-                        s_innov = float(u_vec @ (p_ii + p_jj) @ u_vec + r_meas)
-                        if s_innov <= 1e-9 or (innov ** 2) / s_innov > nis_gate:
-                            continue
-                        h_j = -u_vec.reshape(1, 3)
-                        k_j = (p_jj @ h_j.T) / s_innov  # (3, 1)
-                        x[sl_j] = x[sl_j] + (k_j[:, 0] * innov)
-                        i_kh_j = np.eye(3) - k_j @ h_j
-                        r_eff = r_meas + float(u_vec @ p_ii @ u_vec)
-                        p_cov[sl_j, sl_j] = i_kh_j @ p_jj @ i_kh_j.T + (k_j @ k_j.T) * r_eff
-                        # Clear cross-covariance between i and j so i remains isolated
-                        p_cov[sl_i, sl_j] = 0.0
-                        p_cov[sl_j, sl_i] = 0.0
-                        continue
+                    if rel_i != rel_j:
+                        # Strict directional update: reliable anchor untouched (state & covariance)
+                        anc_sl = sl_i if rel_i else sl_j
+                        tgt_sl = sl_j if rel_i else sl_i
+                        h_tgt = (-u_vec if rel_i else u_vec).reshape(1, 3)
 
-                    if rel_j and not rel_i:
-                        # Strict directional update: j is untouched (state & covariance)
-                        p_ii = p_cov[sl_i, sl_i]
-                        p_jj = p_cov[sl_j, sl_j]
-                        s_innov = float(u_vec @ (p_ii + p_jj) @ u_vec + r_meas)
-                        if s_innov <= 1e-9 or (innov ** 2) / s_innov > nis_gate:
+                        p_anc = p_cov[anc_sl, anc_sl]
+                        p_tgt = p_cov[tgt_sl, tgt_sl]
+                        r_eff = r_meas + float(u_vec @ p_anc @ u_vec)
+                        s_raw = float((h_tgt @ p_tgt @ h_tgt.T)[0, 0] + r_eff)
+                        if s_raw <= 1e-9 or (innov ** 2) / s_raw > nis_gate_degraded:
+                            n_rej += 1
                             continue
-                        h_i = u_vec.reshape(1, 3)
-                        k_i = (p_ii @ h_i.T) / s_innov  # (3, 1)
-                        x[sl_i] = x[sl_i] + (k_i[:, 0] * innov)
-                        i_kh_i = np.eye(3) - k_i @ h_i
-                        r_eff = r_meas + float(u_vec @ p_jj @ u_vec)
-                        p_cov[sl_i, sl_i] = i_kh_i @ p_ii @ i_kh_i.T + (k_i @ k_i.T) * r_eff
-                        p_cov[sl_i, sl_j] = 0.0
-                        p_cov[sl_j, sl_i] = 0.0
+
+                        r_rob = r_eff * (abs(innov) / huber_delta if abs(innov) > huber_delta else 1.0)
+                        s_rob = float((h_tgt @ p_tgt @ h_tgt.T)[0, 0] + r_rob)
+                        k_tgt = (p_tgt @ h_tgt.T) / s_rob
+                        x[tgt_sl] = x[tgt_sl] + (k_tgt[:, 0] * innov)
+                        i_kh_tgt = eye3 - k_tgt @ h_tgt
+                        p_new = i_kh_tgt @ p_tgt @ i_kh_tgt.T + (k_tgt @ k_tgt.T) * r_rob
+                        p_cov[tgt_sl, tgt_sl] = 0.5 * (p_new + p_new.T)
+                        n_dir += 1
                         continue
 
                 # Symmetric update (equal, oracle_weighted, or reliable-to-reliable in oracle_selective)
                 h_row = np.zeros((1, 3 * n_robots), dtype=np.float64)
                 h_row[0, sl_i] = u_vec
                 h_row[0, sl_j] = -u_vec
-                s_innov = float((h_row @ p_cov @ h_row.T)[0, 0] + r_meas)
-                if s_innov <= 1e-9 or (innov ** 2) / s_innov > nis_gate:
+                s_raw = float((h_row @ p_cov @ h_row.T)[0, 0] + r_meas)
+                if s_raw <= 1e-9 or (innov ** 2) / s_raw > nis_gate:
+                    n_rej += 1
                     continue
-                k_gain = (p_cov @ h_row.T) / s_innov
+
+                r_rob = r_meas * (abs(innov) / huber_delta if abs(innov) > huber_delta else 1.0)
+                s_rob = float((h_row @ p_cov @ h_row.T)[0, 0] + r_rob)
+                k_gain = (p_cov @ h_row.T) / s_rob
                 x = x + (k_gain[:, 0] * innov)
-                i_kh = np.eye(3 * n_robots) - k_gain @ h_row
-                p_cov = i_kh @ p_cov @ i_kh.T + (k_gain @ k_gain.T) * r_meas
+                i_kh = eye3n - k_gain @ h_row
+                p_cov = i_kh @ p_cov @ i_kh.T + (k_gain @ k_gain.T) * r_rob
+                p_cov = 0.5 * (p_cov + p_cov.T)
+                n_sym += 1
+
+        if k % 10 == 0:
+            min_eig = min(min_eig, float(np.linalg.eigvalsh(p_cov)[0]))
 
         traj_est[k] = x.reshape(n_robots, 3)
 
@@ -182,6 +236,7 @@ def run_cooperative_fusion(
         rmse = float(np.sqrt(np.mean(sq_err)))
         plen_ratio = _path_length(est_r) / max(_path_length(gt_r), 1e-6)
         results[r] = {
+            "timestamps": t_grid,
             "pos_est": est_r,
             "pos_gt": gt_r,
             "rmse": rmse,
@@ -190,5 +245,12 @@ def run_cooperative_fusion(
 
     results["__aggregate__"] = {
         "rmse": float(np.sqrt(np.mean(np.concatenate(all_sq_errs))))
+    }
+    results["__stats__"] = {
+        "uwb_total": float(n_total),
+        "uwb_sym": float(n_sym),
+        "uwb_dir": float(n_dir),
+        "uwb_rej": float(n_rej),
+        "min_eig": min_eig,
     }
     return results

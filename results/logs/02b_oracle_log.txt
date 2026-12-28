@@ -1,0 +1,29 @@
+/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+Holdout window: [21.294, 81.593] s (dur=60.300 s) | VO mode: stereo_klt_pnp
+Holdout UWB breakdown: 1,317 inter-UAV rows (used in benchmark) | 1,001 anchor-UAV rows (excluded from main benchmark)
+
+============================================================================================================
+SCENARIO: (a) All 3 Agents Clean | Holdout UWB inter-UAV msgs: 1,317
+============================================================================================================
+Method                 | ifo001 (m) | ifo002 (m) | ifo003 (m) |  Agg RMSE |   PathRatio (1,2,3) |  Neg. Transfer (1,2)
+----------------------------------------------------------------------------------------------------------------------
+1. Independent VO      |      0.439 |      0.466 |      0.406 |     0.438 |    0.93, 1.08, 1.06 |             baseline
+2. Equal-Weight UWB    |      0.410 |      0.495 |      0.581 |     0.500 |    2.07, 1.91, 2.37 | YES (-0.029, +0.030)
+3. Oracle-Weighted     |      0.551 |      0.485 |      0.571 |     0.537 |    2.42, 2.12, 2.67 | YES (+0.111, +0.019)
+4. Oracle-Selective    |      0.410 |      0.495 |      0.581 |     0.500 |    2.07, 1.91, 2.37 | YES (-0.029, +0.030)
+
+============================================================================================================
+SCENARIO: (b) Asymmetric Degradation (ifo001 & ifo002 Clean, ifo003 Fog+Low-Light Holdout) | Holdout UWB inter-UAV msgs: 1,317
+============================================================================================================
+Method                 | ifo001 (m) | ifo002 (m) | ifo003 (m) |  Agg RMSE |   PathRatio (1,2,3) |  Neg. Transfer (1,2)
+----------------------------------------------------------------------------------------------------------------------
+1. Independent VO      |      0.439 |      0.466 |      2.180 |     1.312 |    0.93, 1.08, 0.25 |             baseline
+2. Equal-Weight UWB    |      1.024 |      1.082 |      2.077 |     1.476 |    2.05, 1.96, 1.95 | YES (+0.585, +0.616)
+3. Oracle-Weighted     |      0.903 |      0.635 |      2.165 |     1.403 |    2.26, 2.06, 3.96 | YES (+0.464, +0.170)
+4. Oracle-Selective    |      0.522 |      0.485 |      3.899 |     2.288 |    1.68, 1.73, 1.17 | YES (+0.083, +0.020)
+
+[Directional-Gating Invariant Check: Oracle-Selective Scenario (b) vs (a)]
+  |delta_ifo001| = 0.1123 m | |delta_ifo002| = 0.0097 m
+  NOTE: Clean agents shifted > 0.05 m (check if ifo003 was temporarily below oracle_err_thresh early in holdout).
+
