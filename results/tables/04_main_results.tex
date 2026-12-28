@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\centering
+\caption{Cooperative localization summary across 4 MILUV 3-UAV sequences (mean $\pm$ std over asymmetric fault conditions).}
+\label{tab:main_results}
+\begin{tabular}{lcccccc}
+\toprule
+Method & Clean Agg (m) & Asym. Agg (m) & Degraded \texttt{ifo003} (m) & $\mathrm{PR}_3$ & Clean $\Delta_{\mathrm{peer}}$ (m) & Iso. Leak (m) \\
+\midrule
+Independent VO & 0.712 & 1.571 $\pm$ 0.659 & 2.342 & 0.61 & +0.000 & 0.1356 \\
+Equal-Weight UWB & 0.586 & 1.572 $\pm$ 0.650 & 2.262 & 0.80 & +0.170 & 0.2778 \\
+Equal{+}Chi2-NIS (NoVis) & 0.586 & 1.591 $\pm$ 0.689 & 2.349 & 0.73 & +0.072 & 0.1867 \\
+Soft-Weighted (Vis) & 0.606 & 1.371 $\pm$ 0.698 & 1.968 & 3.15 & -0.031 & 0.0975 \\
+Cal-Selective (RW) & 0.588 & 1.395 $\pm$ 0.683 & 1.998 & 2.89 & -0.018 & 0.1179 \\
+Cal-Selective (CV) & 0.589 & 1.456 $\pm$ 0.674 & 2.117 & 1.98 & +0.002 & 0.1271 \\
+Cal-Sel (CV{+}UWB-het) & 0.589 & 1.442 $\pm$ 0.676 & 2.111 & 1.98 & -0.006 & 0.1245 \\
+Safe-Sel v2 (BinCV{+}NLOS) & 0.584 & 1.337 $\pm$ 0.680 & 1.975 & 1.80 & -0.026 & 0.1057 \\
+Safe-Sel v3 (Sev{+}Obs{+}NLOS) & 0.582 & 1.314 $\pm$ 0.669 & 1.881 & 1.95 & -0.034 & 0.0940 \\
+\midrule
+Oracle-Sel (CV,exact) & 0.586 & 1.502 $\pm$ 0.673 & 2.254 & 2.13 & -0.029 & 0.0621 \\
+\bottomrule
+\end{tabular}
+\end{table*}

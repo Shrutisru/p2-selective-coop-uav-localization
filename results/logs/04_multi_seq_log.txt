@@ -1,67 +1,152 @@
 /usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
   from pandas.core import (
-Benchmarking 3 MILUV sequences: ['default_3_random_0', 'default_3_random_0b', 'cirObstacles_3_random_0']
+Benchmarking 4 MILUV sequences: ['default_3_random_0', 'default_3_random_0b', 'cirObstacles_3_random_0', 'noAprilTags_3_random3_2b']
+  [UWB AUDIT] default_3_random_0: hold_dur=60.3s | inter_uav=1,983 (32.9 Hz) | pairs={'ifo001-ifo002': 658, 'ifo001-ifo003': 659, 'ifo002-ifo003': 666} | raw_csv_rows={'ifo001': 3159, 'ifo002': 3145, 'ifo003': 3144}
 
-======================================================================================================================
-SEQ: default_3_random_0 | cal=[1.2,21.3]s | hold=[21.3,81.6]s | uwb_msgs=1,983 | uwb_sig=0.347m | vo_sig=0.0080m | alpha=0.971
-======================================================================================================================
-Condition               |  Indep |  Equal |   Soft |  CalCV | CalCV+H | Oracle |    ifo3(E->H) | PR3(H) |      FPR/TPR/Lag
-----------------------------------------------------------------------------------------------------------------------
-clean                   |  0.438 |  0.319 |  0.339 |  0.319 |   0.320 |  0.319 |  0.37-> 0.36 |   1.11 |  0.0%/   n/a/ n/a
-severe_fog              |  1.312 |  1.512 |  0.625 |  0.576 |   0.561 |  0.574 |  2.28-> 0.83 |   2.37 |  0.0%/ 99.5%/0.3s
-mild_fog_lowlight       |  0.430 |  0.376 |  0.491 |  0.567 |   0.493 |  0.574 |  0.45-> 0.65 |   2.06 |  0.0%/ 60.2%/0.3s
-motion_blur             |  0.463 |  0.389 |  0.404 |  0.416 |   0.412 |  0.574 |  0.45-> 0.51 |   1.34 |  0.0%/ 17.7%/0.8s
-intermittent_fog        |  2.141 |  2.212 |  0.962 |  0.954 |   0.918 |  0.971 |  3.64-> 1.48 |   2.14 |  1.0%/ 98.0%/0.2s
-clean+uwb_nlos10        |  0.438 |  0.324 |  0.348 |  0.324 |   0.325 |  0.324 |  0.38-> 0.38 |   1.11 |  0.0%/   n/a/ n/a
-severe_fog+uwb_nlos10   |  1.312 |  1.520 |  0.671 |  0.599 |   0.585 |  0.590 |  2.31-> 0.88 |   2.45 |  0.0%/ 99.5%/0.3s
+============================================================================================================================================
+SEQ: default_3_random_0 | cal=[1.2,21.3]s | hold=[21.3,81.6]s | uwb=1,983 | uwb_sig=0.347m | vo_sig=0.0080m | alpha=0.971 | parity=0.0029m
+============================================================================================================================================
+Condition                 | Indep | Equal |  Chi2 |  Soft | v1(H) | v2(NG) | v3(SO) |  Orac | PR3(v3) | IsoLeak(v3) |     FPR/TPR/Lag
+--------------------------------------------------------------------------------------------------------------------------------------------
+clean                     | 0.438 | 0.319 | 0.320 | 0.339 | 0.320 |  0.326 |  0.326 | 0.319 |    1.09 |         n/a |  0.0%/   n/a/ n/a
+severe_fog                | 1.312 | 1.512 | 1.410 | 0.625 | 0.561 |  0.576 |  0.572 | 0.574 |    2.22 |     0.0075m |  0.0%/ 99.5%/0.3s
+mild_fog_lowlight         | 0.430 | 0.376 | 0.357 | 0.491 | 0.493 |  0.543 |  0.521 | 0.574 |    2.46 |     0.0301m |  0.0%/ 60.2%/0.3s
+motion_blur               | 0.463 | 0.389 | 0.378 | 0.404 | 0.412 |  0.538 |  0.376 | 0.574 |    1.64 |     0.0167m |  0.0%/ 17.7%/0.8s
+intermittent_fog          | 2.141 | 2.212 | 2.126 | 0.962 | 0.918 |  0.856 |  0.766 | 0.971 |    2.10 |     0.0615m |  1.0%/ 98.0%/0.2s
+camera_blackout           | 1.233 | 1.298 | 1.118 | 1.001 | 1.087 |  0.951 |  1.014 | 1.291 |    1.93 |     0.1364m |  0.6%/ 96.7%/0.2s
+two_agent_fog             | 1.864 | 1.973 | 1.955 | 2.004 | 2.044 |  0.837 |  1.955 | 2.019 |    2.92 |     0.0000m |  0.0%/ 99.5%/0.3s
+clean+uwb_nlos10          | 0.438 | 0.324 | 0.323 | 0.348 | 0.325 |  0.329 |  0.329 | 0.324 |    1.09 |         n/a |  0.0%/   n/a/ n/a
+severe_fog+uwb_nlos10     | 1.312 | 1.520 | 1.387 | 0.671 | 0.585 |  0.539 |  0.535 | 0.590 |    2.30 |         n/a |  0.0%/ 99.5%/0.3s
+severe_fog+uwb_nlos_burst | 1.312 | 1.523 | 1.437 | 1.045 | 1.297 |  0.560 |  0.549 | 1.343 |    1.88 |         n/a |  0.0%/ 99.5%/0.3s
+  [UWB AUDIT] default_3_random_0b: hold_dur=68.6s | inter_uav=2,252 (32.8 Hz) | pairs={'ifo001-ifo002': 730, 'ifo001-ifo003': 763, 'ifo002-ifo003': 759} | raw_csv_rows={'ifo001': 3568, 'ifo002': 3559, 'ifo003': 3586}
 
-======================================================================================================================
-SEQ: default_3_random_0b | cal=[1.2,24.0]s | hold=[24.0,92.7]s | uwb_msgs=2,252 | uwb_sig=0.265m | vo_sig=0.0080m | alpha=0.965
-======================================================================================================================
-Condition               |  Indep |  Equal |   Soft |  CalCV | CalCV+H | Oracle |    ifo3(E->H) | PR3(H) |      FPR/TPR/Lag
-----------------------------------------------------------------------------------------------------------------------
-clean                   |  0.378 |  0.347 |  0.371 |  0.361 |   0.362 |  0.347 |  0.33-> 0.32 |   1.24 |  1.2%/   n/a/ n/a
-severe_fog              |  1.298 |  1.523 |  0.684 |  0.734 |   0.729 |  0.592 |  2.36-> 1.09 |   2.83 |  1.7%/ 99.6%/0.3s
-mild_fog_lowlight       |  0.484 |  0.420 |  0.541 |  0.581 |   0.581 |  0.592 |  0.41-> 0.91 |   2.69 |  1.7%/ 77.3%/0.3s
-motion_blur             |  0.357 |  0.344 |  0.493 |  0.641 |   0.640 |  0.592 |  0.36-> 0.93 |   2.09 |  1.7%/ 32.0%/0.3s
-intermittent_fog        |  3.090 |  2.968 |  1.920 |  1.933 |   1.974 |  1.782 |  5.04-> 3.24 |   2.60 |  2.3%/ 97.6%/0.2s
-clean+uwb_nlos10        |  0.378 |  0.350 |  0.375 |  0.352 |   0.353 |  0.350 |  0.33-> 0.32 |   1.24 |  1.2%/   n/a/ n/a
-severe_fog+uwb_nlos10   |  1.298 |  1.511 |  0.667 |  0.766 |   0.758 |  0.617 |  2.38-> 1.15 |   2.76 |  1.7%/ 99.6%/0.3s
+============================================================================================================================================
+SEQ: default_3_random_0b | cal=[1.2,24.0]s | hold=[24.0,92.7]s | uwb=2,252 | uwb_sig=0.265m | vo_sig=0.0080m | alpha=0.965 | parity=0.0050m
+============================================================================================================================================
+Condition                 | Indep | Equal |  Chi2 |  Soft | v1(H) | v2(NG) | v3(SO) |  Orac | PR3(v3) | IsoLeak(v3) |     FPR/TPR/Lag
+--------------------------------------------------------------------------------------------------------------------------------------------
+clean                     | 0.378 | 0.347 | 0.340 | 0.371 | 0.362 |  0.335 |  0.326 | 0.347 |    1.18 |         n/a |  1.2%/   n/a/ n/a
+severe_fog                | 1.298 | 1.523 | 1.713 | 0.684 | 0.729 |  0.686 |  0.664 | 0.592 |    2.68 |     0.0211m |  1.7%/ 99.6%/0.3s
+mild_fog_lowlight         | 0.484 | 0.420 | 0.415 | 0.541 | 0.581 |  0.632 |  0.571 | 0.592 |    4.68 |     0.0285m |  1.7%/ 77.3%/0.3s
+motion_blur               | 0.357 | 0.344 | 0.338 | 0.493 | 0.640 |  0.541 |  0.430 | 0.592 |    2.22 |     0.0642m |  1.7%/ 32.0%/0.3s
+intermittent_fog          | 3.090 | 2.968 | 3.214 | 1.920 | 1.974 |  1.825 |  1.870 | 1.782 |    2.37 |     0.4557m |  2.3%/ 97.6%/0.2s
+camera_blackout           | 2.122 | 1.957 | 1.973 | 2.886 | 2.920 |  2.853 |  2.877 | 2.883 |    2.20 |     0.3160m |  2.2%/ 97.0%/0.2s
+two_agent_fog             | 1.678 | 1.705 | 1.696 | 1.950 | 2.047 |  1.292 |  1.194 | 1.995 |    3.13 |     0.0815m |  3.5%/ 99.6%/0.3s
+clean+uwb_nlos10          | 0.378 | 0.350 | 0.340 | 0.375 | 0.353 |  0.340 |  0.331 | 0.350 |    1.18 |         n/a |  1.2%/   n/a/ n/a
+severe_fog+uwb_nlos10     | 1.298 | 1.511 | 1.721 | 0.667 | 0.758 |  0.689 |  0.733 | 0.617 |    2.62 |         n/a |  1.7%/ 99.6%/0.3s
+severe_fog+uwb_nlos_burst | 1.298 | 1.558 | 1.660 | 0.864 | 1.441 |  0.657 |  0.666 | 1.339 |    2.35 |         n/a |  1.7%/ 99.6%/0.3s
 
-  [ZERO-SHOT TRANSFER from default_3_random_0 -> default_3_random_0b (NO recalibration)]
-    clean                | Equal=0.348 | CalCV+H(ZS)=0.388 | Oracle=0.348 | FPR=0.24%, TPR=n/a
-    severe_fog           | Equal=1.568 | CalCV+H(ZS)=0.650 | Oracle=0.588 | FPR=0.36%, TPR= 99.6%
-    mild_fog_lowlight    | Equal=0.419 | CalCV+H(ZS)=0.525 | Oracle=0.588 | FPR=0.36%, TPR= 65.4%
-    intermittent_fog     | Equal=2.937 | CalCV+H(ZS)=1.775 | Oracle=1.733 | FPR=1.16%, TPR= 97.6%
+  [ZERO-SHOT TRANSFER: default_3_random_0 -> default_3_random_0b (ZERO recalibration)]
+    clean              | Equal=0.348 | Chi2=0.346 | v2(ZS)=0.360 | v3(ZS)=0.338 | Orac=0.348 | FPR=0.24%, TPR=n/a
+    severe_fog         | Equal=1.568 | Chi2=1.558 | v2(ZS)=0.631 | v3(ZS)=0.575 | Orac=0.588 | FPR=0.36%, TPR= 99.6%
+    mild_fog_lowlight  | Equal=0.419 | Chi2=0.418 | v2(ZS)=0.571 | v3(ZS)=0.384 | Orac=0.588 | FPR=0.36%, TPR= 65.4%
+    motion_blur        | Equal=0.340 | Chi2=0.342 | v2(ZS)=0.555 | v3(ZS)=0.379 | Orac=0.588 | FPR=0.36%, TPR= 20.4%
+    intermittent_fog   | Equal=2.937 | Chi2=3.214 | v2(ZS)=1.794 | v3(ZS)=1.708 | Orac=1.733 | FPR=1.16%, TPR= 97.6%
+    camera_blackout    | Equal=1.895 | Chi2=1.971 | v2(ZS)=2.784 | v3(ZS)=2.860 | Orac=2.898 | FPR=1.12%, TPR= 75.3%
+  [UWB AUDIT] cirObstacles_3_random_0: hold_dur=58.4s | inter_uav=92 (1.6 Hz) | pairs={'ifo001-ifo002': 31, 'ifo001-ifo003': 31, 'ifo002-ifo003': 30} | raw_csv_rows={'ifo001': 148, 'ifo002': 149, 'ifo003': 143}
 
-======================================================================================================================
-SEQ: cirObstacles_3_random_0 | cal=[1.0,20.4]s | hold=[20.4,78.9]s | uwb_msgs=92 | uwb_sig=0.329m | vo_sig=0.0080m | alpha=0.956
-======================================================================================================================
-Condition               |  Indep |  Equal |   Soft |  CalCV | CalCV+H | Oracle |    ifo3(E->H) | PR3(H) |      FPR/TPR/Lag
-----------------------------------------------------------------------------------------------------------------------
-clean                   |  1.008 |  0.987 |  0.985 |  0.987 |   0.986 |  0.987 |  0.48-> 0.48 |   1.10 |  0.0%/   n/a/ n/a
-severe_fog              |  1.690 |  1.613 |  1.572 |  1.886 |   1.879 |  1.887 |  2.25-> 2.83 |   1.36 |  0.0%/ 99.5%/0.3s
-mild_fog_lowlight       |  1.165 |  1.085 |  1.164 |  1.420 |   1.431 |  1.887 |  0.77-> 1.92 |   1.33 |  0.0%/ 75.0%/0.3s
-motion_blur             |  1.041 |  0.997 |  1.197 |  1.133 |   1.146 |  1.887 |  0.49-> 1.20 |   1.22 |  0.0%/ 28.2%/0.3s
-intermittent_fog        |  2.033 |  2.141 |  1.462 |  1.815 |   1.798 |  1.770 |  3.32-> 2.66 |   1.42 |  1.0%/ 98.0%/0.2s
-clean+uwb_nlos10        |  1.008 |  0.984 |  0.981 |  0.984 |   0.983 |  0.984 |  0.48-> 0.49 |   1.10 |  0.0%/   n/a/ n/a
-severe_fog+uwb_nlos10   |  1.690 |  1.611 |  2.104 |  1.972 |   1.965 |  1.972 |  2.25-> 3.00 |   1.42 |  0.0%/ 99.5%/0.3s
+============================================================================================================================================
+SEQ: cirObstacles_3_random_0 | cal=[1.0,20.4]s | hold=[20.4,78.9]s | uwb=92 | uwb_sig=0.329m | vo_sig=0.0080m | alpha=0.956 | parity=0.0063m
+============================================================================================================================================
+Condition                 | Indep | Equal |  Chi2 |  Soft | v1(H) | v2(NG) | v3(SO) |  Orac | PR3(v3) | IsoLeak(v3) |     FPR/TPR/Lag
+--------------------------------------------------------------------------------------------------------------------------------------------
+clean                     | 1.008 | 0.987 | 0.999 | 0.985 | 0.986 |  0.992 |  0.992 | 0.987 |    1.08 |         n/a |  0.0%/   n/a/ n/a
+severe_fog                | 1.690 | 1.613 | 1.657 | 1.572 | 1.879 |  1.953 |  1.863 | 1.887 |    0.59 |     0.0962m |  0.0%/ 99.5%/0.3s
+mild_fog_lowlight         | 1.165 | 1.085 | 1.121 | 1.164 | 1.431 |  1.466 |  1.165 | 1.887 |    1.87 |     0.1117m |  0.0%/ 75.0%/0.3s
+motion_blur               | 1.041 | 0.997 | 1.011 | 1.197 | 1.146 |  1.268 |  1.147 | 1.887 |    1.52 |     0.0838m |  0.0%/ 28.2%/0.3s
+intermittent_fog          | 2.033 | 2.141 | 2.149 | 1.462 | 1.798 |  2.019 |  1.706 | 1.770 |    1.11 |     0.1191m |  1.0%/ 98.0%/0.2s
+camera_blackout           | 3.011 | 2.893 | 2.980 | 2.875 | 2.585 |  2.390 |  2.525 | 2.743 |    1.20 |     0.1136m |  1.0%/ 97.5%/0.2s
+two_agent_fog             | 2.060 | 1.986 | 2.007 | 2.631 | 2.659 |  2.423 |  1.975 | 2.682 |    0.49 |     0.0000m |  0.0%/ 99.5%/0.3s
+clean+uwb_nlos10          | 1.008 | 0.984 | 1.000 | 0.981 | 0.983 |  0.993 |  0.993 | 0.984 |    1.08 |         n/a |  0.0%/   n/a/ n/a
+severe_fog+uwb_nlos10     | 1.690 | 1.611 | 1.662 | 2.104 | 1.965 |  2.116 |  1.858 | 1.972 |    0.55 |         n/a |  0.0%/ 99.5%/0.3s
+severe_fog+uwb_nlos_burst | 1.690 | 1.632 | 1.666 | 1.766 | 1.808 |  1.863 |  1.747 | 1.825 |    0.58 |         n/a |  0.0%/ 99.5%/0.3s
 
-  [ZERO-SHOT TRANSFER from default_3_random_0 -> cirObstacles_3_random_0 (NO recalibration)]
-    clean                | Equal=0.984 | CalCV+H(ZS)=0.984 | Oracle=0.984 | FPR=0.00%, TPR=n/a
-    severe_fog           | Equal=1.597 | CalCV+H(ZS)=1.936 | Oracle=1.917 | FPR=0.00%, TPR= 99.5%
-    mild_fog_lowlight    | Equal=1.083 | CalCV+H(ZS)=1.393 | Oracle=1.917 | FPR=0.00%, TPR= 73.5%
-    intermittent_fog     | Equal=2.125 | CalCV+H(ZS)=1.649 | Oracle=1.612 | FPR=1.03%, TPR= 98.0%
+  [ZERO-SHOT TRANSFER: default_3_random_0 -> cirObstacles_3_random_0 (ZERO recalibration)]
+    clean              | Equal=0.984 | Chi2=0.999 | v2(ZS)=0.994 | v3(ZS)=0.994 | Orac=0.984 | FPR=0.00%, TPR=n/a
+    severe_fog         | Equal=1.597 | Chi2=1.656 | v2(ZS)=2.438 | v3(ZS)=2.505 | Orac=1.917 | FPR=0.00%, TPR= 99.5%
+    mild_fog_lowlight  | Equal=1.083 | Chi2=1.122 | v2(ZS)=1.472 | v3(ZS)=1.099 | Orac=1.917 | FPR=0.00%, TPR= 73.5%
+    motion_blur        | Equal=0.995 | Chi2=1.011 | v2(ZS)=1.277 | v3(ZS)=1.139 | Orac=1.917 | FPR=0.00%, TPR= 25.0%
+    intermittent_fog   | Equal=2.125 | Chi2=2.147 | v2(ZS)=1.976 | v3(ZS)=1.810 | Orac=1.612 | FPR=1.03%, TPR= 98.0%
+    camera_blackout    | Equal=2.881 | Chi2=2.982 | v2(ZS)=2.392 | v3(ZS)=2.525 | Orac=2.622 | FPR=0.99%, TPR= 97.5%
+  [UWB AUDIT] noAprilTags_3_random3_2b: hold_dur=153.6s | inter_uav=4,577 (29.8 Hz) | pairs={'ifo001-ifo002': 1528, 'ifo001-ifo003': 1530, 'ifo002-ifo003': 1519} | raw_csv_rows={'ifo001': 7259, 'ifo002': 7223, 'ifo003': 7222}
 
-==========================================================================================
-AGGREGATE SUMMARY ACROSS 3 SEQUENCES × ASYMMETRIC DEGRADATIONS (n=15 runs)
-==========================================================================================
-  Independent VO          | mean Agg=1.320 ± 0.748 m | mean ifo003=1.972 m | mean PR3=0.67 | NegTransfer= 0.0%
-  Equal-Weight UWB        | mean Agg=1.348 ± 0.764 m | mean ifo003=1.917 m | mean PR3=0.85 | NegTransfer=80.0%
-  Soft-Weighted (Vis)     | mean Agg=0.997 ± 0.549 m | mean ifo003=1.417 m | mean PR3=3.29 | NegTransfer=73.3%
-  Cal-Selective (RW)      | mean Agg=0.991 ± 0.497 m | mean ifo003=1.403 m | mean PR3=3.13 | NegTransfer=73.3%
-  Cal-Selective (CV)      | mean Agg=1.066 ± 0.579 m | mean ifo003=1.571 m | mean PR3=2.00 | NegTransfer=66.7%
-  Cal-Sel (CV+UWB-het)    | mean Agg=1.058 ± 0.589 m | mean ifo003=1.553 m | mean PR3=2.00 | NegTransfer=66.7%
-  Oracle-Sel (CV,exact)   | mean Agg=1.124 ± 0.635 m | mean ifo003=1.716 m | mean PR3=2.17 | NegTransfer=73.3%
+============================================================================================================================================
+SEQ: noAprilTags_3_random3_2b | cal=[4.1,55.3]s | hold=[55.3,208.9]s | uwb=4,577 | uwb_sig=0.323m | vo_sig=0.0080m | alpha=0.980 | parity=0.0083m
+============================================================================================================================================
+Condition                 | Indep | Equal |  Chi2 |  Soft | v1(H) | v2(NG) | v3(SO) |  Orac | PR3(v3) | IsoLeak(v3) |     FPR/TPR/Lag
+--------------------------------------------------------------------------------------------------------------------------------------------
+clean                     | 1.026 | 0.689 | 0.684 | 0.728 | 0.687 |  0.683 |  0.684 | 0.689 |    1.04 |         n/a |  0.0%/   n/a/ n/a
+severe_fog                | 1.787 | 1.805 | 1.770 | 1.450 | 1.461 |  1.592 |  1.590 | 1.471 |    2.26 |     0.0291m |  0.0%/ 99.8%/0.3s
+mild_fog_lowlight         | 1.342 | 0.981 | 0.986 | 0.974 | 0.936 |  0.948 |  1.120 | 1.471 |    1.21 |     0.1032m |  0.0%/ 27.3%/33.4s
+motion_blur               | 1.267 | 1.089 | 1.117 | 1.056 | 1.369 |  1.269 |  1.148 | 1.471 |    1.01 |     0.1248m |  0.0%/  5.8%/37.5s
+intermittent_fog          | 2.676 | 2.245 | 2.301 | 1.543 | 1.600 |  1.614 |  1.654 | 1.804 |    1.82 |     0.1936m |  0.9%/ 98.0%/0.2s
+camera_blackout           | 1.528 | 1.441 | 1.377 | 1.416 | 1.532 |  1.668 |  1.617 | 1.386 |    1.37 |     0.0628m |  0.8%/ 79.5%/0.2s
+two_agent_fog             | 2.016 | 2.349 | 2.565 | 2.269 | 2.303 |  2.320 |  2.319 | 2.260 |    2.88 |     0.0000m |  0.0%/ 99.8%/0.3s
+clean+uwb_nlos10          | 1.026 | 0.698 | 0.687 | 0.735 | 0.694 |  0.688 |  0.691 | 0.698 |    1.04 |         n/a |  0.0%/   n/a/ n/a
+severe_fog+uwb_nlos10     | 1.787 | 1.815 | 1.863 | 1.463 | 1.491 |  1.477 |  1.470 | 1.518 |    2.17 |         n/a |  0.0%/ 99.8%/0.3s
+severe_fog+uwb_nlos_burst | 1.787 | 1.829 | 1.776 | 1.724 | 1.689 |  1.805 |  1.845 | 1.704 |    2.20 |         n/a |  0.0%/ 99.8%/0.3s
 
-Saved: /content/p2-selective-coop-uav-localization/results/logs/04_multi_seq_table.csv, /content/p2-selective-coop-uav-localization/results/logs/04_multi_seq_metrics.json, and figures in /content/p2-selective-coop-uav-localization/results/figures
+  [ZERO-SHOT TRANSFER: default_3_random_0 -> noAprilTags_3_random3_2b (ZERO recalibration)]
+    clean              | Equal=0.691 | Chi2=0.684 | v2(ZS)=0.725 | v3(ZS)=0.707 | Orac=0.691 | FPR=0.48%, TPR=n/a
+    severe_fog         | Equal=1.810 | Chi2=1.780 | v2(ZS)=1.515 | v3(ZS)=1.510 | Orac=1.512 | FPR=0.55%, TPR= 99.8%
+    mild_fog_lowlight  | Equal=0.983 | Chi2=0.983 | v2(ZS)=1.521 | v3(ZS)=0.948 | Orac=1.512 | FPR=0.55%, TPR= 90.4%
+    motion_blur        | Equal=1.084 | Chi2=1.113 | v2(ZS)=1.036 | v3(ZS)=1.146 | Orac=1.512 | FPR=0.55%, TPR= 41.0%
+    intermittent_fog   | Equal=2.238 | Chi2=2.298 | v2(ZS)=1.684 | v3(ZS)=1.775 | Orac=1.864 | FPR=1.46%, TPR= 98.1%
+    camera_blackout    | Equal=1.440 | Chi2=1.410 | v2(ZS)=1.464 | v3(ZS)=1.509 | Orac=1.530 | FPR=1.31%, TPR= 92.0%
+
+==================================================================================================================================
+AGGREGATE SUMMARY: 4 SEQUENCES x ASYMMETRIC FAULTS (n=32 runs)
+==================================================================================================================================
+  Independent VO             | Agg=1.571±0.659m | ifo3=2.342m | PR3=0.61 | dPeer=+0.000m | IsoLeak=0.1356m | 0.27ms/st
+  Equal-Weight UWB           | Agg=1.572±0.650m | ifo3=2.262m | PR3=0.80 | dPeer=+0.170m | IsoLeak=0.2778m | 0.49ms/st
+  Equal+Chi2-NIS (NoVis)     | Agg=1.591±0.689m | ifo3=2.349m | PR3=0.73 | dPeer=+0.072m | IsoLeak=0.1867m | 0.80ms/st
+  Soft-Weighted (Vis)        | Agg=1.371±0.698m | ifo3=1.968m | PR3=3.15 | dPeer=-0.031m | IsoLeak=0.0975m | 0.51ms/st
+  Cal-Selective (RW)         | Agg=1.395±0.683m | ifo3=1.998m | PR3=2.89 | dPeer=-0.018m | IsoLeak=0.1179m | 0.51ms/st
+  Cal-Selective (CV)         | Agg=1.456±0.674m | ifo3=2.117m | PR3=1.98 | dPeer=+0.002m | IsoLeak=0.1271m | 0.54ms/st
+  Cal-Sel (CV+UWB-het)       | Agg=1.442±0.676m | ifo3=2.111m | PR3=1.98 | dPeer=-0.006m | IsoLeak=0.1245m | 0.53ms/st
+  Safe-Sel v2 (BinCV+NLOS)   | Agg=1.337±0.680m | ifo3=1.975m | PR3=1.80 | dPeer=-0.026m | IsoLeak=0.1057m | 0.84ms/st
+  Safe-Sel v3 (Sev+Obs+NLOS) | Agg=1.314±0.669m | ifo3=1.881m | PR3=1.95 | dPeer=-0.034m | IsoLeak=0.0940m | 0.84ms/st
+  Oracle-Sel (CV,exact)      | Agg=1.502±0.673m | ifo3=2.254m | PR3=2.13 | dPeer=-0.029m | IsoLeak=0.0621m | 0.53ms/st
+
+--- STATISTICAL RIGOR (PAIRED WILCOXON & 2s BLOCK BOOTSTRAP 95% CI, POSITIVE = 2ND METHOD BETTER) ---
+  Equal -> Safe-Sel v2 : d=+0.220 m, CI [+0.192, +0.252] | Wilcoxon p=7.388e-02
+  Equal -> Safe-Sel v3 : d=+0.225 m, CI [+0.200, +0.255] | Wilcoxon p=3.759e-02
+  Chi2  -> Safe-Sel v3 : d=+0.195 m, CI [+0.167, +0.225] | Wilcoxon p=3.249e-02
+  v2    -> Safe-Sel v3 : d=+0.005 m, CI [-0.010, +0.019] | Wilcoxon p=7.081e-02
+  Orac  -> Safe-Sel v3 : Wilcoxon p=1.929e-03
+
+--- DENSE-UWB SUBSET (3 seqs: ['default_3_random_0', 'default_3_random_0b', 'noAprilTags_3_random3_2b']) ---
+  Independent VO             | Agg=1.495±0.670m | ifo3=2.293m | PR3=0.60 | dPeer=+0.000m
+  Equal-Weight UWB           | Agg=1.514±0.666m | ifo3=2.248m | PR3=0.83 | dPeer=+0.197m
+  Equal+Chi2-NIS (NoVis)     | Agg=1.527±0.712m | ifo3=2.325m | PR3=0.74 | dPeer=+0.083m
+  Soft-Weighted (Vis)        | Agg=1.213±0.653m | ifo3=1.777m | PR3=3.58 | dPeer=-0.055m
+  Safe-Sel v2 (BinCV+NLOS)   | Agg=1.136±0.637m | ifo3=1.691m | PR3=2.02 | dPeer=-0.041m
+  Safe-Sel v3 (Sev+Obs+NLOS) | Agg=1.169±0.675m | ifo3=1.706m | PR3=2.28 | dPeer=-0.050m
+  Oracle-Sel (CV,exact)      | Agg=1.309±0.639m | ifo3=1.988m | PR3=2.38 | dPeer=-0.054m
+
+--- Safe-Sel v3 REGIME ACTIVATION COUNTS (mean across seqs) ---
+  severe_fog                 | clean=  1696 | soft_vo=    7 | cv=  799 | starved=   53
+  mild_fog_lowlight          | clean=  2103 | soft_vo=  441 | cv=   12 | starved=    0
+  motion_blur                | clean=  2393 | soft_vo=  160 | cv=    3 | starved=    0
+  intermittent_fog           | clean=  2100 | soft_vo=   23 | cv=  419 | starved=   15
+  camera_blackout            | clean=  2210 | soft_vo=  136 | cv=  200 | starved=   11
+  two_agent_fog              | clean=   845 | soft_vo=    7 | cv= 1548 | starved=  157
+  severe_fog+uwb_nlos10      | clean=  1696 | soft_vo=    7 | cv=  794 | starved=   58
+  severe_fog+uwb_nlos_burst  | clean=  1696 | soft_vo=    7 | cv=  748 | starved=  105
+
+--- POOLED VISUAL RELIABILITY (ALL SEQS x ALL VISUAL CORRUPTIONS) ---
+  AUROC=0.9855 | AUPRC=0.9744 | Brier=0.06380 | ECE=0.06517
+
+--- VO-ONLY KINEMATICS SENSITIVITY (NO MOCAP GT FOR alpha/sigma_a) ---
+  default_3_random_0         | GT-kin=0.572 m | VO-kin=0.573 m | diff=+0.002 m
+  default_3_random_0b        | GT-kin=0.664 m | VO-kin=0.661 m | diff=-0.003 m
+  cirObstacles_3_random_0    | GT-kin=1.863 m | VO-kin=1.861 m | diff=-0.001 m
+  noAprilTags_3_random3_2b   | GT-kin=1.590 m | VO-kin=1.593 m | diff=+0.003 m
+
+--- CONFORMAL QUANTILE CHECK (cal z_comb vs frozen z_crit=-4.5) ---
+  default_3_random_0         | q0.5%=-2.68, q1%=-2.34 vs z_crit=-4.50
+  default_3_random_0b        | q0.5%=-5.66, q1%=-4.88 vs z_crit=-4.50
+  cirObstacles_3_random_0    | q0.5%=-4.25, q1%=-3.85 vs z_crit=-4.50
+  noAprilTags_3_random3_2b   | q0.5%=-3.09, q1%=-2.44 vs z_crit=-4.50
+
+Saved: /content/p2-selective-coop-uav-localization/results/logs/04_multi_seq_table.csv, /content/p2-selective-coop-uav-localization/results/logs/04_multi_seq_metrics.json, /content/p2-selective-coop-uav-localization/results/tables/04_main_results.tex, and 4 figures in /content/p2-selective-coop-uav-localization/results/figures
