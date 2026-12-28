@@ -41,23 +41,24 @@ def evaluate_scenario(
     robots: list[str],
     t_hold_start: float,
     t_hold_end: float,
-) -> None:
+) -> dict[str, dict[str, float]]:
     vo_data = load_cached_scenario(proc_dir, scenario_key, robots)
     uwb_df = load_uwb_ranges(
         seq_dir, robots, inter_uav_only=True, t_min=t_hold_start, t_max=t_hold_end
     )
 
-    print("\n" + "=" * 92)
+    print("\n" + "=" * 108)
     print(f"SCENARIO: {scenario_label} | Holdout UWB inter-UAV msgs: {len(uwb_df):,}")
-    print("=" * 92)
+    print("=" * 108)
     header = (
         f"{'Method':<22} | {'ifo001 (m)':>10} | {'ifo002 (m)':>10} | "
-        f"{'ifo003 (m)':>10} | {'Agg RMSE':>10} | {'Neg. Transfer (1,2)':>20}"
+        f"{'ifo003 (m)':>10} | {'Agg RMSE':>9} | {'PathRatio (1,2,3)':>19} | {'Neg. Transfer (1,2)':>20}"
     )
     print(header)
     print("-" * len(header))
 
     baseline_clean: dict[str, float] = {}
+    summary: dict[str, dict[str, float]] = {}
     for label, mode in METHODS:
         res = run_cooperative_fusion(
             vo_data,
@@ -71,6 +72,10 @@ def evaluate_scenario(
         r2 = float(res["ifo002"]["rmse"])
         r3 = float(res["ifo003"]["rmse"])
         agg = float(res["__aggregate__"]["rmse"])
+        pr1 = float(res["ifo001"]["path_length_ratio"])
+        pr2 = float(res["ifo002"]["path_length_ratio"])
+        pr3 = float(res["ifo003"]["path_length_ratio"])
+        pr_str = f"{pr1:.2f}, {pr2:.2f}, {pr3:.2f}"
 
         if mode == "independent":
             baseline_clean = {"ifo001": r1, "ifo002": r2}
@@ -82,9 +87,11 @@ def evaluate_scenario(
             flag = "YES" if worse else "NO"
             neg_str = f"{flag} ({d1:+.3f}, {d2:+.3f})"
 
+        summary[mode] = {"ifo001": r1, "ifo002": r2, "ifo003": r3, "agg": agg}
         print(
-            f"{label:<22} | {r1:10.3f} | {r2:10.3f} | {r3:10.3f} | {agg:10.3f} | {neg_str:>20}"
+            f"{label:<22} | {r1:10.3f} | {r2:10.3f} | {r3:10.3f} | {agg:9.3f} | {pr_str:>19} | {neg_str:>20}"
         )
+    return summary
 
 
 def parse_args() -> argparse.Namespace:
@@ -101,12 +108,26 @@ def main() -> int:
     t_hold_start = float(meta["t_split"])
     t_hold_end = float(meta["t_end"])
 
+    all_uwb = load_uwb_ranges(
+        seq_dir, robots, inter_uav_only=False, t_min=t_hold_start, t_max=t_hold_end
+    )
+    inter_uwb = all_uwb[
+        all_uwb["from_robot"].isin(robots)
+        & all_uwb["to_robot"].isin(robots)
+        & (all_uwb["from_robot"] != all_uwb["to_robot"])
+    ]
+    anchor_uwb_count = len(all_uwb) - len(inter_uwb)
+
     print(
         f"Holdout window: [{t_hold_start:.3f}, {t_hold_end:.3f}] s "
-        f"(dur={t_hold_end - t_hold_start:.3f} s)"
+        f"(dur={t_hold_end - t_hold_start:.3f} s) | VO mode: {meta.get('vo_mode', 'unknown')}"
+    )
+    print(
+        f"Holdout UWB breakdown: {len(inter_uwb):,} inter-UAV rows (used in benchmark) | "
+        f"{anchor_uwb_count:,} anchor-UAV rows (excluded from main benchmark)"
     )
 
-    evaluate_scenario(
+    sum_clean = evaluate_scenario(
         "(a) All 3 Agents Clean",
         "clean",
         args.proc_dir,
@@ -115,8 +136,8 @@ def main() -> int:
         t_hold_start,
         t_hold_end,
     )
-    evaluate_scenario(
-        "(b) Asymmetric Degradation (ifo001 & ifo002 Clean, ifo003 Fog+Low-Light)",
+    sum_deg = evaluate_scenario(
+        "(b) Asymmetric Degradation (ifo001 & ifo002 Clean, ifo003 Fog+Low-Light Holdout)",
         "degraded",
         args.proc_dir,
         seq_dir,
@@ -124,6 +145,18 @@ def main() -> int:
         t_hold_start,
         t_hold_end,
     )
+
+    # Automated directional-gating invariant check
+    sel_a = sum_clean["oracle_selective"]
+    sel_b = sum_deg["oracle_selective"]
+    diff_1 = abs(sel_b["ifo001"] - sel_a["ifo001"])
+    diff_2 = abs(sel_b["ifo002"] - sel_a["ifo002"])
+    print("\n[Directional-Gating Invariant Check: Oracle-Selective Scenario (b) vs (a)]")
+    print(f"  |delta_ifo001| = {diff_1:.4f} m | |delta_ifo002| = {diff_2:.4f} m")
+    if diff_1 < 0.05 and diff_2 < 0.05:
+        print("  PASS: Clean agents ifo001/ifo002 are isolated from degraded ifo003.")
+    else:
+        print("  NOTE: Clean agents shifted > 0.05 m (check if ifo003 was temporarily below oracle_err_thresh early in holdout).")
     print()
     return 0
 

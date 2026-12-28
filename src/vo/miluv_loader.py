@@ -69,6 +69,44 @@ def load_camera_intrinsics(
     return k_mat, dist
 
 
+def load_stereo_baseline(
+    robot_id: str,
+    config_dir: Path = Path("configs"),
+) -> float:
+    """Load stereo baseline (meters, positive) from cam1.T_cn_cnm1."""
+    cfg_path = config_dir / f"{robot_id}_intrinsics.yaml"
+    data = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    t_mat = np.array(data["cam1"]["T_cn_cnm1"], dtype=np.float64)
+    return float(abs(t_mat[0, 3]))
+
+
+def pair_stereo_images(
+    seq_dir: Path,
+    robot_id: str,
+    t_min: Optional[float] = None,
+    t_max: Optional[float] = None,
+    max_dt: float = 0.01,
+) -> list[tuple[float, Path, Path]]:
+    """Pair infra1 and infra2 images by nearest timestamp within max_dt seconds."""
+    left = list_images(seq_dir, robot_id, stream="infra1", t_min=t_min, t_max=t_max)
+    right = list_images(seq_dir, robot_id, stream="infra2", t_min=t_min, t_max=t_max)
+    if not left or not right:
+        return []
+
+    t_r = np.array([t for t, _ in right], dtype=np.float64)
+    pairs: list[tuple[float, Path, Path]] = []
+    for t_l, p_l in left:
+        idx = int(np.searchsorted(t_r, t_l))
+        best_idx = idx
+        if idx >= len(t_r):
+            best_idx = len(t_r) - 1
+        elif idx > 0 and abs(t_r[idx - 1] - t_l) < abs(t_r[idx] - t_l):
+            best_idx = idx - 1
+        if abs(t_r[best_idx] - t_l) <= max_dt:
+            pairs.append((t_l, p_l, right[best_idx][1]))
+    return pairs
+
+
 def load_mocap(seq_dir: Path, robot_id: str) -> pd.DataFrame:
     """Load and normalize MoCap ground-truth poses for one robot."""
     csv_path = seq_dir / robot_id / "mocap.csv"
