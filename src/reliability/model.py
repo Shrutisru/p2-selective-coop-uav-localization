@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
@@ -35,6 +35,20 @@ class VisualReliabilityModel:
     tau_off: float = 0.35
     tau_on: float = 0.70
     confirm_k: int = 2
+    cal_z_q005: float = -4.5
+    cal_z_q01: float = -4.5
+    cal_z_samples: np.ndarray = field(default_factory=lambda: np.empty(0, dtype=np.float64), repr=False)
+
+    def compute_z_components(
+        self,
+        inlier_count: np.ndarray,
+        inlier_ratio: np.ndarray,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Return (z_log_inliers, z_inlier_ratio, z_comb)."""
+        z1 = (np.log1p(np.maximum(inlier_count, 0.0)) - self.med_log_inliers) / self.std_log_inliers
+        z2 = (np.clip(inlier_ratio, 0.0, 1.0) - self.med_inlier_ratio) / self.std_inlier_ratio
+        z_comb = 0.5 * (np.minimum(z1, 0.0) + np.minimum(z2, 0.0))
+        return z1, z2, z_comb
 
     def score_raw(
         self,
@@ -43,13 +57,23 @@ class VisualReliabilityModel:
         valid_transition: np.ndarray,
     ) -> np.ndarray:
         """Compute instantaneous calibrated reliability probability in [0, 1]."""
-        z1 = (np.log1p(np.maximum(inlier_count, 0.0)) - self.med_log_inliers) / self.std_log_inliers
-        z2 = (np.clip(inlier_ratio, 0.0, 1.0) - self.med_inlier_ratio) / self.std_inlier_ratio
-        # One-sided lower-tail deviations so excess inliers never mask collapsed ratio (and vice versa)
-        z_comb = 0.5 * (np.minimum(z1, 0.0) + np.minimum(z2, 0.0))
+        _, _, z_comb = self.compute_z_components(inlier_count, inlier_ratio)
         p_feat = np.asarray(_sigmoid((z_comb - self.z_crit) / self.temp_z), dtype=np.float64)
         vtx_ok = (valid_transition > 0).astype(np.float64)
         return p_feat * vtx_ok
+
+    def conformal_p_value(self, z_comb: np.ndarray) -> np.ndarray:
+        """Distribution-free split-conformal p-value using clean calibration z_comb samples.
+        Nonconformity score s = -z_comb (higher = more anomalous)."""
+        if self.cal_z_samples.size == 0:
+            return np.full_like(z_comb, np.nan, dtype=np.float64)
+        s_cal = -self.cal_z_samples
+        s_test = -np.asarray(z_comb, dtype=np.float64)
+        # p(x) = (1 + #{i : s_cal[i] >= s_test}) / (n_cal + 1)
+        s_sorted = np.sort(s_cal)
+        idx = np.searchsorted(s_sorted, s_test, side="left")
+        n_ge = len(s_sorted) - idx
+        return (1.0 + n_ge) / (len(s_sorted) + 1.0)
 
     def score_on_grid(
         self,
@@ -63,7 +87,8 @@ class VisualReliabilityModel:
         inl = vo_dict["inlier_count"][idx].astype(np.float64)
         rat = vo_dict["inlier_ratio"][idx].astype(np.float64)
         vtx = vo_dict["valid_transition"][idx].astype(np.float64)
-        p_raw = self.score_raw(inl, rat, vtx)
+        z1, z2, z_comb = self.compute_z_components(inl, rat)
+        p_raw = np.asarray(_sigmoid((z_comb - self.z_crit) / self.temp_z), dtype=np.float64) * (vtx > 0).astype(np.float64)
 
         n = len(t_grid)
         p_ema = np.ones(n, dtype=np.float64)
@@ -97,6 +122,13 @@ class VisualReliabilityModel:
             "p_raw": p_raw,
             "p_ema": p_ema,
             "rel_flag": rel_flag,
+            "z_comb": z_comb,
+            "z_inl": z1,
+            "z_rat": z2,
+            "inlier_ratio": rat,
+            "inlier_count": inl,
+            "valid_transition": vtx,
+            "conformal_p": self.conformal_p_value(z_comb),
         }
 
 
@@ -129,16 +161,30 @@ def calibrate_visual_model(
 
     x1 = np.concatenate(log_inl_list)
     x2 = np.concatenate(rat_list)
+    med1 = float(np.median(x1))
+    std1 = _lower_mad_std(x1, floor=0.15)
+    med2 = float(np.median(x2))
+    std2 = _lower_mad_std(x2, floor=0.05)
+
+    z1_cal = (x1 - med1) / std1
+    z2_cal = (x2 - med2) / std2
+    z_comb_cal = 0.5 * (np.minimum(z1_cal, 0.0) + np.minimum(z2_cal, 0.0))
+    q005 = float(np.percentile(z_comb_cal, 0.5))
+    q01 = float(np.percentile(z_comb_cal, 1.0))
+
     return VisualReliabilityModel(
-        med_log_inliers=float(np.median(x1)),
-        std_log_inliers=_lower_mad_std(x1, floor=0.15),
-        med_inlier_ratio=float(np.median(x2)),
-        std_inlier_ratio=_lower_mad_std(x2, floor=0.05),
+        med_log_inliers=med1,
+        std_log_inliers=std1,
+        med_inlier_ratio=med2,
+        std_inlier_ratio=std2,
         z_crit=z_crit,
         temp_z=temp_z,
         tau_off=tau_off,
         tau_on=tau_on,
         confirm_k=confirm_k,
+        cal_z_q005=q005,
+        cal_z_q01=q01,
+        cal_z_samples=z_comb_cal.copy(),
     )
 
 
@@ -197,20 +243,20 @@ def calibrate_uwb_het_model(
         p2 = np.array([np.interp(tu, clean_vo[r2]["timestamps"], clean_vo[r2]["pos_gt"][:, c]) for c in range(3)])
         body_err.append(float(row["range"]) - float(np.linalg.norm(p1 - p2)))
     body_err_arr = np.asarray(body_err, dtype=np.float64)
-    var_body = float(max(np.mean(body_err_arr ** 2), 1e-4))
+    var_body = float(max(np.mean(body_err_arr ** 2), 1e-4)) if len(body_err_arr) else 0.12
 
-    if "bias" in uwb_cal.columns:
+    if "bias" in uwb_cal.columns and len(uwb_cal):
         tag_err_arr = uwb_cal["bias"].to_numpy(dtype=np.float64)
-    elif "gt_range" in uwb_cal.columns:
+    elif "gt_range" in uwb_cal.columns and len(uwb_cal):
         tag_err_arr = (uwb_cal["range"] - uwb_cal["gt_range"]).to_numpy(dtype=np.float64)
     else:
         tag_err_arr = body_err_arr
 
-    var_tag = float(max(np.mean(tag_err_arr ** 2), 1e-4))
+    var_tag = float(max(np.mean(tag_err_arr ** 2), 1e-4)) if len(tag_err_arr) else var_body
     var_geom = float(max(0.0, var_body - var_tag))
 
     has_rf = {"std", "fpp1", "fpp2"}.issubset(uwb_cal.columns)
-    if has_rf:
+    if has_rf and len(uwb_cal):
         s_raw = uwb_cal["std"].to_numpy(dtype=np.float64)
         neg_fpp = -np.minimum(
             uwb_cal["fpp1"].to_numpy(dtype=np.float64),
@@ -267,15 +313,16 @@ def compute_calibration_kinematics(
     t_start: float,
     t_split: float,
     grid_hz: float = 10.0,
+    source_key: str = "pos_gt",
 ) -> dict[str, float]:
-    """Extract leak-free motion statistics from clean calibration GT for 6D damped CV filter."""
+    """Extract leak-free motion statistics from clean calibration split (GT or VO-only)."""
     dt = 1.0 / grid_hz
     t_cal = np.arange(t_start, t_split, dt, dtype=np.float64)
     v_all, a_all, v_prev, v_next = [], [], [], []
     for r in robots:
         d = clean_vo[r]
-        gt = np.column_stack([np.interp(t_cal, d["timestamps"], d["pos_gt"][:, c]) for c in range(3)])
-        v = np.diff(gt, axis=0) / dt
+        pos = np.column_stack([np.interp(t_cal, d["timestamps"], d[source_key][:, c]) for c in range(3)])
+        v = np.diff(pos, axis=0) / dt
         a = np.diff(v, axis=0) / dt
         v_all.append(v)
         a_all.append(a)
@@ -298,7 +345,7 @@ def compute_calibration_kinematics(
 
 
 def compute_binary_calibration_metrics(y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 10) -> dict[str, float]:
-    """Compute Brier score and Expected Calibration Error (ECE) on binary reliability labels."""
+    """Compute Brier score, overall ECE, and transition-region ECE (0.1 < p < 0.9)."""
     y_t = np.asarray(y_true, dtype=np.float64)
     y_p = np.clip(np.asarray(y_prob, dtype=np.float64), 0.0, 1.0)
     brier = float(np.mean((y_p - y_t) ** 2))
@@ -310,4 +357,29 @@ def compute_binary_calibration_metrics(y_true: np.ndarray, y_prob: np.ndarray, n
         mask = (y_p >= lo) & (y_p <= hi if b == n_bins - 1 else y_p < hi)
         if np.any(mask):
             ece += (np.sum(mask) / n) * abs(float(np.mean(y_t[mask])) - float(np.mean(y_p[mask])))
-    return {"brier": brier, "ece": float(ece)}
+
+    # Transition-region conditional calibration (critical inside hysteresis band)
+    mid_mask = (y_p > 0.10) & (y_p < 0.90)
+    mid_frac = float(np.mean(mid_mask))
+    if np.any(mid_mask):
+        mid_brier = float(np.mean((y_p[mid_mask] - y_t[mid_mask]) ** 2))
+        mid_edges = np.linspace(0.10, 0.90, 9)
+        mid_ece = 0.0
+        n_m = int(np.sum(mid_mask))
+        ym_t, ym_p = y_t[mid_mask], y_p[mid_mask]
+        for b in range(8):
+            lo, hi = mid_edges[b], mid_edges[b + 1]
+            mk = (ym_p >= lo) & (ym_p <= hi if b == 7 else ym_p < hi)
+            if np.any(mk):
+                mid_ece += (np.sum(mk) / n_m) * abs(float(np.mean(ym_t[mk])) - float(np.mean(ym_p[mk])))
+    else:
+        mid_brier = float("nan")
+        mid_ece = float("nan")
+
+    return {
+        "brier": brier,
+        "ece": float(ece),
+        "mid_frac": mid_frac,
+        "mid_brier": mid_brier,
+        "mid_ece": float(mid_ece),
+    }

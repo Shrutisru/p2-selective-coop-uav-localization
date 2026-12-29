@@ -41,3 +41,9 @@ Thumbs.db
 *.log
 results/
 outputs/
+data/
+*.bag
+*.zip
+*.tar*
+*.ckpt
+*token*

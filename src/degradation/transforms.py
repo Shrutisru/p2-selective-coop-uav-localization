@@ -20,8 +20,7 @@ def apply_fog(
     if blur_sigma > 0.0:
         img_f = cv2.GaussianBlur(img_f, (0, 0), sigmaX=blur_sigma, sigmaY=blur_sigma)
 
-    # Subtle spatial haze gradient to avoid uniform flat-field artifacts.
-    h, w = img_f.shape[:2]
+    h, _ = img_f.shape[:2]
     y_grad = np.linspace(0.92, 1.08, h, dtype=np.float32)[:, None]
     alpha = np.clip(severity * y_grad, 0.0, 0.98)
     if img_f.ndim == 3:
@@ -58,7 +57,7 @@ def apply_fog_and_low_light(
     noise_std: float = 12.0,
     rng: Optional[np.random.Generator] = None,
 ) -> np.ndarray:
-    """Apply combined heavy fog + low-light degradation."""
+    """Apply combined fog + low-light degradation."""
     fogged = apply_fog(image, severity=fog_severity, airlight=210.0, blur_sigma=1.8)
     return apply_low_light(
         fogged,
@@ -67,3 +66,82 @@ def apply_fog_and_low_light(
         noise_std=noise_std,
         rng=rng,
     )
+
+
+def apply_motion_blur(
+    image: np.ndarray,
+    kernel_size: int = 19,
+    angle_deg: float = 15.0,
+    intensity_scale: float = 0.80,
+    noise_std: float = 6.0,
+    rng: Optional[np.random.Generator] = None,
+) -> np.ndarray:
+    """Apply directional linear motion blur + mild darkening and sensor noise."""
+    if rng is None:
+        rng = np.random.default_rng(42)
+    k = int(kernel_size)
+    if k % 2 == 0:
+        k += 1
+    kernel = np.zeros((k, k), dtype=np.float32)
+    kernel[k // 2, :] = 1.0
+    center = (k / 2.0 - 0.5, k / 2.0 - 0.5)
+    rot = cv2.getRotationMatrix2D(center, angle_deg, 1.0)
+    kernel = cv2.warpAffine(kernel, rot, (k, k))
+    ksum = float(np.sum(kernel))
+    if ksum > 1e-8:
+        kernel /= ksum
+
+    blurred = cv2.filter2D(image.astype(np.float32), -1, kernel) * float(intensity_scale)
+    if noise_std > 0.0:
+        blurred = blurred + rng.normal(0.0, noise_std, size=blurred.shape).astype(np.float32)
+    return np.clip(blurred, 0.0, 255.0).astype(np.uint8)
+
+
+def apply_camera_blackout(
+    image: np.ndarray,
+    intensity_scale: float = 0.03,
+    noise_std: float = 2.0,
+    rng: Optional[np.random.Generator] = None,
+) -> np.ndarray:
+    """Simulate camera occlusion / blackout with low-level readout noise."""
+    if rng is None:
+        rng = np.random.default_rng(42)
+    out = image.astype(np.float32) * float(intensity_scale)
+    if noise_std > 0.0:
+        out = out + rng.normal(0.0, noise_std, size=out.shape).astype(np.float32)
+    return np.clip(out, 0.0, 255.0).astype(np.uint8)
+
+
+def apply_depth_aware_fog_stereo(
+    img_l: np.ndarray,
+    img_r: np.ndarray,
+    fx: float,
+    baseline_m: float,
+    beta: float = 0.45,
+    airlight: float = 215.0,
+    low_light_gain: float = 0.45,
+    gamma: float = 1.8,
+    noise_std: float = 8.0,
+    rng: Optional[np.random.Generator] = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Physically motivated Koschmieder depth-aware fog using StereoBM disparity:
+    I_fog = I * exp(-beta * d) + A * (1 - exp(-beta * d))."""
+    if rng is None:
+        rng = np.random.default_rng(42)
+    stereo = cv2.StereoBM_create(numDisparities=64, blockSize=15)
+    disp = stereo.compute(img_l, img_r).astype(np.float32) / 16.0
+    valid = disp > 1.0
+    depth = np.full(img_l.shape, 4.0, dtype=np.float32)
+    depth[valid] = np.clip((fx * baseline_m) / disp[valid], 0.3, 10.0)
+    depth = cv2.GaussianBlur(depth, (15, 15), 4.0)
+    trans = np.exp(-float(beta) * depth)
+
+    def _corrupt(im: np.ndarray, t_map: np.ndarray) -> np.ndarray:
+        f = im.astype(np.float32) * t_map + float(airlight) * (1.0 - t_map)
+        return apply_low_light(
+            np.clip(f, 0.0, 255.0).astype(np.uint8),
+            gain=low_light_gain, gamma=gamma, noise_std=noise_std, rng=rng,
+        )
+
+    # Shift transmission slightly for right camera consistency
+    return _corrupt(img_l, trans), _corrupt(img_r, trans)

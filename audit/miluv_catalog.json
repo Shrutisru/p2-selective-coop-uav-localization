@@ -1,0 +1,283 @@
+{
+  "article": {
+    "id": 28386041,
+    "title": "MILUV: A Multi-UAV Indoor Localization dataset with UWB and Vision",
+    "n_files": 39,
+    "doi": "10.25452/figshare.plus.28386041.v1"
+  },
+  "files": [
+    {
+      "id": 52251869,
+      "name": "cam_calib.zip",
+      "size_mb": 6115.75,
+      "download_url": "https://ndownloader.figshare.com/files/52251869",
+      "supplied_md5": "6d6cba53f8afbea63694c999ffeeb960"
+    },
+    {
+      "id": 52317536,
+      "name": "cirObstaclesOneTag_1_static_0.zip",
+      "size_mb": 4408.22,
+      "download_url": "https://ndownloader.figshare.com/files/52317536",
+      "supplied_md5": "0efda75a28463079ec0475b683dcdba9"
+    },
+    {
+      "id": 52317533,
+      "name": "cirObstacles_1_random3_0.zip",
+      "size_mb": 2474.56,
+      "download_url": "https://ndownloader.figshare.com/files/52317533",
+      "supplied_md5": "5ee25e4a40dc7df9bd3750bbb8daf2bd"
+    },
+    {
+      "id": 52317539,
+      "name": "cirObstacles_3_random_0.zip",
+      "size_mb": 3152.24,
+      "download_url": "https://ndownloader.figshare.com/files/52317539",
+      "supplied_md5": "b2087e3d2b3f2e23b835a5cb1b46528a"
+    },
+    {
+      "id": 52317524,
+      "name": "cirOneTagOneAnchor_1_angular_0.zip",
+      "size_mb": 943.52,
+      "download_url": "https://ndownloader.figshare.com/files/52317524",
+      "supplied_md5": "fed9e9d61302f2dd286f99a8079d19bf"
+    },
+    {
+      "id": 52317527,
+      "name": "cirOneTagOneAnchor_1_linear_0.zip",
+      "size_mb": 1485.64,
+      "download_url": "https://ndownloader.figshare.com/files/52317527",
+      "supplied_md5": "1f892e7a4f1e624064d81c6032e13367"
+    },
+    {
+      "id": 52317530,
+      "name": "cirOneTag_1_static_0.zip",
+      "size_mb": 1955.45,
+      "download_url": "https://ndownloader.figshare.com/files/52317530",
+      "supplied_md5": "62777653a923e5fd790072ef326c19a7"
+    },
+    {
+      "id": 52250708,
+      "name": "cir_1_circular2D_0.zip",
+      "size_mb": 1718.97,
+      "download_url": "https://ndownloader.figshare.com/files/52250708",
+      "supplied_md5": "1501fb5f33bba55b6453017ab55d4255"
+    },
+    {
+      "id": 52290089,
+      "name": "cir_3_random3_0.zip",
+      "size_mb": 8186.19,
+      "download_url": "https://ndownloader.figshare.com/files/52290089",
+      "supplied_md5": "85c88d025c2fde0691fa0dc08afcd3ab"
+    },
+    {
+      "id": 52290074,
+      "name": "cir_3_random3_1.zip",
+      "size_mb": 7474.71,
+      "download_url": "https://ndownloader.figshare.com/files/52290074",
+      "supplied_md5": "919d900f6921c0277e4c41297d60658c"
+    },
+    {
+      "id": 52290086,
+      "name": "cir_3_random3_2.zip",
+      "size_mb": 7671.25,
+      "download_url": "https://ndownloader.figshare.com/files/52290086",
+      "supplied_md5": "f746680b17019e2d7a8e572d4e6cc0fb"
+    },
+    {
+      "id": 52250714,
+      "name": "default_1_circular2D_0.zip",
+      "size_mb": 1862.18,
+      "download_url": "https://ndownloader.figshare.com/files/52250714",
+      "supplied_md5": "4b1dde31632aa334a44e9aa7d3051e91"
+    },
+    {
+      "id": 52250702,
+      "name": "default_1_circular3D_0.zip",
+      "size_mb": 1671.98,
+      "download_url": "https://ndownloader.figshare.com/files/52250702",
+      "supplied_md5": "fec1b9fcdba24a02cce54b4f7fbdbd38"
+    },
+    {
+      "id": 52250735,
+      "name": "default_1_random3_0.zip",
+      "size_mb": 2551.13,
+      "download_url": "https://ndownloader.figshare.com/files/52250735",
+      "supplied_md5": "c998884140799ac69f17b0ea1afbce77"
+    },
+    {
+      "id": 52250729,
+      "name": "default_1_random3_1.zip",
+      "size_mb": 2457.91,
+      "download_url": "https://ndownloader.figshare.com/files/52250729",
+      "supplied_md5": "a935d70d5df59fd80ff7c3779d33dda2"
+    },
+    {
+      "id": 52250747,
+      "name": "default_1_random3_2.zip",
+      "size_mb": 2753.88,
+      "download_url": "https://ndownloader.figshare.com/files/52250747",
+      "supplied_md5": "acb77820c00e930538ab9bedbd81bbeb"
+    },
+    {
+      "id": 52250744,
+      "name": "default_1_remoteControlHighPace_0.zip",
+      "size_mb": 2710.55,
+      "download_url": "https://ndownloader.figshare.com/files/52250744",
+      "supplied_md5": "acaba3b276d14ebf4d217318104eb3dd"
+    },
+    {
+      "id": 52250723,
+      "name": "default_1_remoteControlHighPace_1.zip",
+      "size_mb": 2354.37,
+      "download_url": "https://ndownloader.figshare.com/files/52250723",
+      "supplied_md5": "8db2c5d0bd6e9eaaf956fcb9eb46f39e"
+    },
+    {
+      "id": 52250705,
+      "name": "default_1_remoteControlHighPace_2.zip",
+      "size_mb": 1671.45,
+      "download_url": "https://ndownloader.figshare.com/files/52250705",
+      "supplied_md5": "24266b9b3f07929b43cfb240b1f0ec9d"
+    },
+    {
+      "id": 52250726,
+      "name": "default_1_remoteControlLowPace_0.zip",
+      "size_mb": 2464.86,
+      "download_url": "https://ndownloader.figshare.com/files/52250726",
+      "supplied_md5": "98b328f3f94c452755c827455118ac88"
+    },
+    {
+      "id": 52250750,
+      "name": "default_1_remoteControlLowPace_0_v2.zip",
+      "size_mb": 2889.26,
+      "download_url": "https://ndownloader.figshare.com/files/52250750",
+      "supplied_md5": "1e9780cdcc0b27e1d238f367391f8aae"
+    },
+    {
+      "id": 52290092,
+      "name": "default_3_movingTriangle_0b.zip",
+      "size_mb": 8252.93,
+      "download_url": "https://ndownloader.figshare.com/files/52290092",
+      "supplied_md5": "90051a637781593691050d0cb6868705"
+    },
+    {
+      "id": 52290083,
+      "name": "default_3_random2_0.zip",
+      "size_mb": 7666.96,
+      "download_url": "https://ndownloader.figshare.com/files/52290083",
+      "supplied_md5": "dffa58060cfb1c1b5d9786dd2257a506"
+    },
+    {
+      "id": 52290095,
+      "name": "default_3_random3_0b.zip",
+      "size_mb": 8387.96,
+      "download_url": "https://ndownloader.figshare.com/files/52290095",
+      "supplied_md5": "8f7049dce67a63f9ff9fe2a90a294d0d"
+    },
+    {
+      "id": 52290077,
+      "name": "default_3_random3_1.zip",
+      "size_mb": 7615.38,
+      "download_url": "https://ndownloader.figshare.com/files/52290077",
+      "supplied_md5": "28eebede24763e5e53d155b2be0e6b65"
+    },
+    {
+      "id": 52290080,
+      "name": "default_3_random3_2.zip",
+      "size_mb": 7614.55,
+      "download_url": "https://ndownloader.figshare.com/files/52290080",
+      "supplied_md5": "d57f07adccb7b8c4a4c829f64bf9f8db"
+    },
+    {
+      "id": 52291625,
+      "name": "default_3_random_0.zip",
+      "size_mb": 3231.67,
+      "download_url": "https://ndownloader.figshare.com/files/52291625",
+      "supplied_md5": "09236b18470f0dd99c33245ee1c994ee"
+    },
+    {
+      "id": 52291628,
+      "name": "default_3_random_0b.zip",
+      "size_mb": 3691.93,
+      "download_url": "https://ndownloader.figshare.com/files/52291628",
+      "supplied_md5": "f99c5fd8da59eb89c89e14ba6943471b"
+    },
+    {
+      "id": 52317935,
+      "name": "default_3_zigzag_0.zip",
+      "size_mb": 11097.3,
+      "download_url": "https://ndownloader.figshare.com/files/52317935",
+      "supplied_md5": "e12f97b0df631d16cefb6ce703fd9550"
+    },
+    {
+      "id": 52317932,
+      "name": "default_3_zigzag_1.zip",
+      "size_mb": 10414.96,
+      "download_url": "https://ndownloader.figshare.com/files/52317932",
+      "supplied_md5": "92883842b9ea207e4fd3e9655fdf9d0d"
+    },
+    {
+      "id": 52317929,
+      "name": "default_3_zigzag_2.zip",
+      "size_mb": 10167.03,
+      "download_url": "https://ndownloader.figshare.com/files/52317929",
+      "supplied_md5": "fc6469ac8448ceca3115336fa1cabdaf"
+    },
+    {
+      "id": 52251866,
+      "name": "imu_calib.zip",
+      "size_mb": 5057.31,
+      "download_url": "https://ndownloader.figshare.com/files/52251866",
+      "supplied_md5": "a91a353d2e6e9775f26cd5e6453fa2a3"
+    },
+    {
+      "id": 52250720,
+      "name": "noAprilTags_1_random3_2b.zip",
+      "size_mb": 1996.41,
+      "download_url": "https://ndownloader.figshare.com/files/52250720",
+      "supplied_md5": "4a7587a0d94979efafdf1b608d0f4810"
+    },
+    {
+      "id": 52250711,
+      "name": "noAprilTags_1_remoteControlHighPace_2b.zip",
+      "size_mb": 1766.02,
+      "download_url": "https://ndownloader.figshare.com/files/52250711",
+      "supplied_md5": "c88e6bedce4be9606c293a508b7e8ea7"
+    },
+    {
+      "id": 52290071,
+      "name": "noAprilTags_3_random3_2b.zip",
+      "size_mb": 7185.89,
+      "download_url": "https://ndownloader.figshare.com/files/52290071",
+      "supplied_md5": "12fa3646a28f10fdd20b338a5326b064"
+    },
+    {
+      "id": 52250738,
+      "name": "obstacles_1_random3_0b.zip",
+      "size_mb": 2588.33,
+      "download_url": "https://ndownloader.figshare.com/files/52250738",
+      "supplied_md5": "5b8a7d871aa29fc381706ee89ef13b3b"
+    },
+    {
+      "id": 52250741,
+      "name": "oneTagPerRobot_1_random3_0.zip",
+      "size_mb": 2591.38,
+      "download_url": "https://ndownloader.figshare.com/files/52250741",
+      "supplied_md5": "9f2d6ca7753ee411d7f6e9126b8c1a29"
+    },
+    {
+      "id": 52289807,
+      "name": "oneTagPerRobot_3_random_0.zip",
+      "size_mb": 4317.28,
+      "download_url": "https://ndownloader.figshare.com/files/52289807",
+      "supplied_md5": "afd8782d84227ecef92cb29042f11633"
+    },
+    {
+      "id": 52317848,
+      "name": "uwb_calib.zip",
+      "size_mb": 13119.32,
+      "download_url": "https://ndownloader.figshare.com/files/52317848",
+      "supplied_md5": "7123c145ce304054f32323c46d54c3ec"
+    }
+  ]
+}
