@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -465,39 +466,45 @@ def main() -> int:
     # 1D HYPERPARAMETER SENSITIVITY SWEEP (ALL 8 SEQS x 9 ASYM = 72 RUNS EACH)
     # ==========================================================================
     print("\n=== RUNNING 1D HYPERPARAMETER SENSITIVITY SWEEP (n=72 runs per setting) ===")
-    t0_sens = time.time()
-    sweep_grid = [
-        ("alpha_obs", [0.25, 0.40, 0.55, 0.70, 0.85]),
-        ("q_obs_pos", [0.06, 0.09, 0.12, 0.15, 0.18]),
-        ("pos_gate",  [2.0,  2.3,  2.6,  3.0,  3.5]),
-        ("mild_cap",  [0.015, 0.030, 0.050, 0.080, 0.120]),
-    ]
-    sens_rows = []
-    for pname, vals in sweep_grid:
-        for val in vals:
-            rmses, prs, dpeers = [], [], []
-            for seq in seqs:
-                robots, t_sp, t_e, uwb_sig, vo_sig, kin_gt, scored_asym = sens_cache[seq]
-                kw = {pname: val}
-                for cn, vc, uc, sh, rf, pr, pe in scored_asym:
-                    out = run_q1_fusion(
-                        vc, uc, robots, t_sp, t_e, mode="safe_sel_v4_oasa",
-                        uwb_sigma=uwb_sig, uwb_edge_sigmas=sh, base_vo_sigma=vo_sig,
-                        cv_alpha=kin_gt["vel_alpha_lag1"], cv_sigma_a=kin_gt["accel_axis_std"],
-                        cv_init_vel_std=max(kin_gt["speed_axis_rms"], 0.25),
-                        rel_flags=rf, p_raw=pr, p_ema=pe, **kw,
-                    )
-                    rmses.append(out["__aggregate__"]["rmse"])
-                    prs.append(out["ifo003"]["path_length_ratio"])
-            sens_rows.append({
-                "param": pname, "value": val,
-                "mean_agg_rmse": float(np.mean(rmses)),
-                "std_agg_rmse": float(np.std(rmses)),
-                "mean_pr3": float(np.mean(prs)),
-            })
-            print(f"  {pname:<10} = {val:<6} -> Agg RMSE = {np.mean(rmses):.3f}±{np.std(rmses):.3f} m | PR3 = {np.mean(prs):.2f}")
-    df_sens = pd.DataFrame(sens_rows)
-    print(f"Sensitivity sweep done in {time.time()-t0_sens:.1f} s")
+    skip_sens = os.environ.get("SKIP_SENS", "0") == "1"
+    if skip_sens:
+        print("  [SKIP_SENS=1] Skipping sensitivity sweep (existing 05_q1_sensitivity.csv left untouched).")
+        sens_rows = []
+        df_sens = pd.DataFrame()
+    else:
+        t0_sens = time.time()
+        sweep_grid = [
+            ("alpha_obs", [0.25, 0.40, 0.55, 0.70, 0.85]),
+            ("q_obs_pos", [0.06, 0.09, 0.12, 0.15, 0.18]),
+            ("pos_gate",  [2.0,  2.3,  2.6,  3.0,  3.5]),
+            ("mild_cap",  [0.015, 0.030, 0.050, 0.080, 0.120]),
+        ]
+        sens_rows = []
+        for pname, vals in sweep_grid:
+            for val in vals:
+                rmses, prs, dpeers = [], [], []
+                for seq in seqs:
+                    robots, t_sp, t_e, uwb_sig, vo_sig, kin_gt, scored_asym = sens_cache[seq]
+                    kw = {pname: val}
+                    for cn, vc, uc, sh, rf, pr, pe in scored_asym:
+                        out = run_q1_fusion(
+                            vc, uc, robots, t_sp, t_e, mode="safe_sel_v4_oasa",
+                            uwb_sigma=uwb_sig, uwb_edge_sigmas=sh, base_vo_sigma=vo_sig,
+                            cv_alpha=kin_gt["vel_alpha_lag1"], cv_sigma_a=kin_gt["accel_axis_std"],
+                            cv_init_vel_std=max(kin_gt["speed_axis_rms"], 0.25),
+                            rel_flags=rf, p_raw=pr, p_ema=pe, **kw,
+                        )
+                        rmses.append(out["__aggregate__"]["rmse"])
+                        prs.append(out["ifo003"]["path_length_ratio"])
+                sens_rows.append({
+                    "param": pname, "value": val,
+                    "mean_agg_rmse": float(np.mean(rmses)),
+                    "std_agg_rmse": float(np.std(rmses)),
+                    "mean_pr3": float(np.mean(prs)),
+                })
+                print(f"  {pname:<10} = {val:<6} -> Agg RMSE = {np.mean(rmses):.3f}±{np.std(rmses):.3f} m | PR3 = {np.mean(prs):.2f}")
+        df_sens = pd.DataFrame(sens_rows)
+        print(f"Sensitivity sweep done in {time.time()-t0_sens:.1f} s")
 
     # ==========================================================================
     # AGGREGATION & STATISTICAL RIGOR
@@ -623,7 +630,8 @@ def main() -> int:
     log_dir = PROJECT_ROOT / "results/logs"
     log_dir.mkdir(parents=True, exist_ok=True)
     df.to_csv(log_dir / "05_q1_full_table.csv", index=False)
-    df_sens.to_csv(log_dir / "05_q1_sensitivity.csv", index=False)
+    if len(df_sens) > 0:
+        df_sens.to_csv(log_dir / "05_q1_sensitivity.csv", index=False)
     payload = {
         "sequences": seqs, "asym_conditions": ASYM_CONDS, "n_asym_runs": n_runs,
         "seq_summaries": seq_summaries, "asym_summary": asym_summary, "clean_summary": clean_summary,

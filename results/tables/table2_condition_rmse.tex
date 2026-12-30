@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\caption{Mean aggregate 3D RMSE (m) per condition across all 8 MILUV sequences. Bold denotes best non-oracle method per row.}
+\label{tab:condition_rmse}
+\begin{tabular}{lccccccccc}
+\toprule
+Condition & Indep. & Equal & Chi2 & Cauchy & Split-CI & Soft & v3 & OASA (v4) & Oracle \\
+\midrule
+clean & 0.861 & 0.795 & 0.787 & 0.802 & 0.936 & 0.819 & \textbf{0.774} & 0.789 & 0.769 \\
+clean+uwb\_nlos10 & 0.861 & 0.804 & 0.802 & 0.799 & 1.039 & 0.820 & \textbf{0.781} & 0.814 & 0.785 \\
+\midrule
+severe\_fog & 1.610 & 1.682 & 1.632 & 1.729 & 1.828 & \textbf{1.296} & 1.383 & 1.351 & 1.340 \\
+depth\_fog & 1.660 & 1.575 & 1.645 & 1.559 & 1.601 & 1.258 & \textbf{1.232} & 1.243 & 1.238 \\
+mild\_fog\_lowlight & 1.022 & 0.928 & 0.934 & 0.930 & 1.089 & 1.021 & 0.995 & \textbf{0.917} & 0.960 \\
+motion\_blur & 1.032 & 0.979 & 0.975 & \textbf{0.974} & 1.114 & 1.051 & 1.036 & 1.009 & 0.999 \\
+intermittent\_fog & 2.313 & 2.250 & 2.301 & 2.115 & 2.234 & 1.602 & 1.905 & \textbf{1.561} & 1.574 \\
+camera\_blackout & 1.917 & 1.827 & 1.874 & \textbf{1.751} & 2.014 & 1.847 & 1.956 & 1.880 & 1.776 \\
+two\_agent\_fog & 1.957 & 1.961 & \textbf{1.956} & 2.038 & 2.189 & 2.147 & 1.962 & 2.058 & 2.008 \\
+severe\_fog+uwb\_nlos10 & 1.610 & 1.684 & 1.663 & 1.725 & 1.832 & 1.321 & 1.383 & \textbf{1.313} & 1.273 \\
+severe\_fog+uwb\_nlos\_burst & 1.610 & 1.685 & 1.645 & 1.773 & 1.913 & 1.479 & 1.446 & \textbf{1.386} & 1.369 \\
+\bottomrule
+\end{tabular}
+\end{table*}

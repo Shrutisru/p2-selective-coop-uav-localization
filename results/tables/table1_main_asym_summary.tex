@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\caption{Quantitative summary across 8 MILUV 3-UAV sequences and 9 asymmetric fault conditions ($n=72$ runs). Bold denotes the best non-oracle result. Theorem~1 guarantees exact $0.000$\,m clean-peer leakage under oracle isolation (verified across 24 runs incl.\ \texttt{two\_agent\_fog}).}
+\label{tab:main_asym_summary}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccc}
+\toprule
+Method & Agg.\ RMSE (m) $\downarrow$ & \texttt{ifo003} (m) $\downarrow$ & $\Delta$Peer (m) & IsoLk (m) $\downarrow$ & PR3 & ANEES$_p$ & Cov95$_p$ (\%) & ANEES$_3$ & Cov95$_3$ (\%) & ms/step \\
+\midrule
+Independent VO & 1.637$\pm$0.638 & 2.314 & +0.000 & 0.3386 & 0.72 & 35.85 & 49.2 & 190.49 & 9.0 & 0.33 \\
+Equal-Weight UWB & 1.619$\pm$0.617 & 2.119 & +0.234 & 0.7170 & 0.89 & 87.37 & 13.1 & 317.05 & 7.3 & 0.59 \\
+Equal+Chi2-NIS (NoVis) & 1.625$\pm$0.644 & 2.198 & +0.124 & 0.5114 & 0.82 & 72.72 & 19.8 & 322.07 & 6.8 & 0.58 \\
+Cauchy M-Est (NoVis) & 1.622$\pm$0.595 & 2.090 & +0.274 & 0.7749 & 0.88 & 93.23 & 13.5 & 309.40 & 7.2 & 0.60 \\
+Split-CI (NoVis) & 1.757$\pm$0.678 & 2.158 & +0.450 & 1.0183 & 1.05 & 13.81 & 88.5 & 43.45 & 72.2 & 0.91 \\
+Soft-Weighted (Vis) & 1.447$\pm$0.672 & 1.934 & +0.006 & 0.3559 & 3.53 & 48.31 & 37.2 & 63.04 & 41.6 & 0.63 \\
+Cal-Sel (CV+Het) & 1.580$\pm$0.660 & 2.148 & +0.059 & 0.4933 & 2.14 & 67.18 & 31.5 & 240.51 & 18.1 & 0.58 \\
+Safe-Sel v2 (BinCV+NLOS) & 1.502$\pm$0.695 & 2.070 & -0.013 & 0.3338 & 1.88 & 62.49 & 31.1 & 220.63 & 18.6 & 0.59 \\
+Safe-Sel v3 (HardGate) & 1.478$\pm$0.760 & 2.043 & -0.022 & 0.2783 & 1.98 & 63.35 & 33.7 & 241.06 & 20.8 & 0.60 \\
+Inlier-Ratio Only (v4) & \textbf{1.413$\pm$0.633} & 1.930 & -0.013 & 0.2813 & 2.26 & 61.17 & 37.8 & 141.86 & 26.5 & 0.62 \\
+\textbf{Safe-Sel v4 (OASA-EKF)} & 1.413$\pm$0.659 & \textbf{1.914} & -0.007 & 0.3243 & 2.25 & 58.22 & 34.4 & 147.39 & 29.0 & 0.62 \\
+\midrule
+Oracle-Sel (v4-Exact) & 1.393$\pm$0.659 & 1.898 & -0.023 & 0.1248 & 2.29 & 51.22 & 37.6 & 145.66 & 27.3 & 0.61 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

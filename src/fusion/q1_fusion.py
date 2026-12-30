@@ -511,7 +511,26 @@ def run_q1_fusion(
                         uwb_rej += 1; continue
                     w_infl = max(1.0, abs(nis_signed) / 2.0)
 
-                x[slt], P[slt, slt] = _fast_dir_range_update(x[slt], P_loc, u_t, innov, r_var * w_infl)
+                # Exact Joseph-form update over entire U subsystem (preserves P_{R,U}=0 & strict PSD when |U|>=2)
+                if sever_uu:
+                    x[slt], P[slt, slt] = _fast_dir_range_update(x[slt], P_loc, u_t, innov, r_var * w_infl)
+                else:
+                    u_idx = np.where(~anchor_rel)[0]
+                    if len(u_idx) == 1:
+                        x[slt], P[slt, slt] = _fast_dir_range_update(x[slt], P_loc, u_t, innov, r_var * w_infl)
+                    else:
+                        u_dofs = np.concatenate([np.arange(6 * idx, 6 * idx + 6) for idx in u_idx])
+                        t_pos = int(np.where(u_idx == t_ag)[0][0])
+                        sp_t = slice(6 * t_ag, 6 * t_ag + 3)
+                        Ph_u = P[u_dofs, sp_t] @ u_t
+                        hPh_u = float(u_t @ Ph_u[6 * t_pos:6 * t_pos + 3])
+                        R_eff = r_var * w_infl
+                        S_eff = max(hPh_u + R_eff, 1e-12)
+                        k_u = Ph_u / S_eff
+                        x[u_dofs] = x[u_dofs] + k_u * innov
+                        P_uu = P[np.ix_(u_dofs, u_dofs)]
+                        P_uu = P_uu - np.outer(k_u, Ph_u) - np.outer(Ph_u, k_u) + S_eff * np.outer(k_u, k_u)
+                        P[np.ix_(u_dofs, u_dofs)] = 0.5 * (P_uu + P_uu.T)
                 uwb_dir += 1
                 last_rel_uwb_t[t_ag] = tk
 
