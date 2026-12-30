@@ -1,22 +1,22 @@
 \begin{table*}[t]
 \centering
-\caption{Cooperative localization summary across 4 MILUV 3-UAV sequences (mean $\pm$ std over asymmetric fault conditions).}
+\caption{Cooperative localization summary across 5 MILUV 3-UAV sequences (mean $\pm$ std over asymmetric fault conditions).}
 \label{tab:main_results}
 \begin{tabular}{lcccccc}
 \toprule
 Method & Clean Agg (m) & Asym. Agg (m) & Degraded \texttt{ifo003} (m) & $\mathrm{PR}_3$ & Clean $\Delta_{\mathrm{peer}}$ (m) & Iso. Leak (m) \\
 \midrule
-Independent VO & 0.712 & 1.571 $\pm$ 0.659 & 2.342 & 0.61 & +0.000 & 0.1356 \\
-Equal-Weight UWB & 0.586 & 1.572 $\pm$ 0.650 & 2.262 & 0.80 & +0.170 & 0.2778 \\
-Equal{+}Chi2-NIS (NoVis) & 0.586 & 1.591 $\pm$ 0.689 & 2.349 & 0.73 & +0.072 & 0.1867 \\
-Soft-Weighted (Vis) & 0.606 & 1.371 $\pm$ 0.698 & 1.968 & 3.15 & -0.031 & 0.0975 \\
-Cal-Selective (RW) & 0.588 & 1.395 $\pm$ 0.683 & 1.998 & 2.89 & -0.018 & 0.1179 \\
-Cal-Selective (CV) & 0.589 & 1.456 $\pm$ 0.674 & 2.117 & 1.98 & +0.002 & 0.1271 \\
-Cal-Sel (CV{+}UWB-het) & 0.589 & 1.442 $\pm$ 0.676 & 2.111 & 1.98 & -0.006 & 0.1245 \\
-Safe-Sel v2 (BinCV{+}NLOS) & 0.584 & 1.337 $\pm$ 0.680 & 1.975 & 1.80 & -0.026 & 0.1057 \\
-Safe-Sel v3 (Sev{+}Obs{+}NLOS) & 0.582 & 1.314 $\pm$ 0.669 & 1.881 & 1.95 & -0.034 & 0.0940 \\
+Independent VO & 0.712 & 1.536 $\pm$ 0.604 & 2.309 & 0.65 & +0.000 & 0.1154 \\
+Equal-Weight UWB & 0.618 & 1.553 $\pm$ 0.627 & 2.213 & 0.85 & +0.220 & 0.3051 \\
+Equal{+}Chi2-NIS (NoVis) & 0.630 & 1.560 $\pm$ 0.643 & 2.309 & 0.76 & +0.073 & 0.1948 \\
+Soft-Weighted (Vis) & 0.645 & 1.346 $\pm$ 0.686 & 1.914 & 3.72 & -0.012 & 0.1283 \\
+Cal-Selective (RW) & 0.656 & 1.472 $\pm$ 0.643 & 2.109 & 3.36 & +0.067 & 0.2427 \\
+Cal-Selective (CV) & 0.638 & 1.470 $\pm$ 0.643 & 2.112 & 2.13 & +0.068 & 0.2248 \\
+Cal-Sel (CV{+}UWB-het) & 0.637 & 1.460 $\pm$ 0.641 & 2.069 & 2.14 & +0.071 & 0.2293 \\
+Safe-Sel v2 (BinCV{+}NLOS) & 0.630 & 1.308 $\pm$ 0.656 & 1.927 & 1.79 & -0.014 & 0.1205 \\
+Safe-Sel v3 (Sev{+}Obs{+}NLOS) & 0.614 & 1.314 $\pm$ 0.697 & 1.917 & 1.95 & -0.038 & 0.1034 \\
 \midrule
-Oracle-Sel (CV,exact) & 0.586 & 1.502 $\pm$ 0.673 & 2.254 & 2.13 & -0.029 & 0.0621 \\
+Oracle-Sel (CV,exact) & 0.618 & 1.478 $\pm$ 0.690 & 2.219 & 2.26 & -0.032 & 0.0484 \\
 \bottomrule
 \end{tabular}
 \end{table*}
