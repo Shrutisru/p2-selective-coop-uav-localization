@@ -1,0 +1,8 @@
+{
+  "n_seqs": 8,
+  "n_rows": 176,
+  "elapsed_s": 276.42319893836975,
+  "parity_v4_norec_vs_task2_agg_rmse": 4.440892098500626e-16,
+  "parity_v4_norec_vs_task2_pr3": 4.440892098500626e-16,
+  "parity_v4_norec_vs_task2_cf_iso": 2.220446049250313e-16
+}
