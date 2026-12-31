@@ -1,0 +1,13 @@
+{
+  "n_seqs": 8,
+  "n_asym_conds": 9,
+  "bootstrap_B": 10000,
+  "bootstrap_seed": 7,
+  "min_possible_p_raw_n8": 0.0078125,
+  "min_possible_p_holm_k7_n8": 0.0546875,
+  "parity_task1_vs_task2_agg_rmse": 0.0,
+  "parity_task1_vs_task2_cf_iso": 0.0,
+  "wilcoxon_max_diff_vs_scipy": 0.0,
+  "any_ties": false,
+  "all_development_data": true
+}
