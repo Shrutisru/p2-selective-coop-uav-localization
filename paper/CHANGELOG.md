@@ -16,3 +16,6 @@
 - Diagnosed unseen `n=8` `task5_runs.csv`: `zigzag_1/2` clean-peer VO failure (`2.276 m` vs `0.637 m`), dense vs sparse UWB (`anees_peer = 129.3` vs `13.7`, `|PR3-1| = 1.346` vs `0.173`), and `vo_sigma = 0.0080` floor on 8/8 sequences.
 - Ran pilot post-hoc experiments on `default_3_random_0`: detector TPR/FPR/lag (explaining `mild_fog_lowlight` `TPR=57.5%` & `motion_blur` `TPR=19.1%`), causal ZOH vs `np.interp`, GT-free calibration (`0.884` vs `0.860 m`), 5 NLOS seeds (`42..46`), covariance inflation (`3x vo_sigma` lifts `cov95_peer` `63.3% -> 100.0%` and lowers `agg_rmse` `0.598 -> 0.534 m`), and CPU runtime (`0.269 ms/step`, `3,717 Hz`).
 
+## Phase 3 — Stronger Evidence Options
+- Added `paper/PHASE3_OPTIONS.md` comparing second public datasets (`HKUST-Aerial-Robotics/Omni-swarm`, `TIERS/uwb-cooperative-mrs-localization`), own hardware recordings, and no-new-data reframing with realistic journal tiers.
+
