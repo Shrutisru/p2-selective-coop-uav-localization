@@ -11,3 +11,8 @@
 - Added `scripts/repro_v2_to_v3.py` and `notebooks/repro_v2_colab.ipynb` to rebuild results into `results/v3/repro/` without modifying `results/v2/`.
 - Locally reproduced `default_3_random_0` (55 runs: 11 conditions x 5 methods) into `results/v3/repro/`; matched frozen `results/v2/` to machine precision (`max_abs_diff = 5.78e-14 m` on `agg_rmse`, `2.89e-15 m` on `cf_iso_leak_rmse`).
 
+## Phase 2 — Post-Hoc Analyses (Descriptive Only)
+- Added `scripts/08_phase2_posthoc.py` writing all outputs to `results/v3/posthoc/` (no changes to `results/v2/` or frozen files).
+- Diagnosed unseen `n=8` `task5_runs.csv`: `zigzag_1/2` clean-peer VO failure (`2.276 m` vs `0.637 m`), dense vs sparse UWB (`anees_peer = 129.3` vs `13.7`, `|PR3-1| = 1.346` vs `0.173`), and `vo_sigma = 0.0080` floor on 8/8 sequences.
+- Ran pilot post-hoc experiments on `default_3_random_0`: detector TPR/FPR/lag (explaining `mild_fog_lowlight` `TPR=57.5%` & `motion_blur` `TPR=19.1%`), causal ZOH vs `np.interp`, GT-free calibration (`0.884` vs `0.860 m`), 5 NLOS seeds (`42..46`), covariance inflation (`3x vo_sigma` lifts `cov95_peer` `63.3% -> 100.0%` and lowers `agg_rmse` `0.598 -> 0.534 m`), and CPU runtime (`0.269 ms/step`, `3,717 Hz`).
+
