@@ -1,52 +1,52 @@
-# Safe & Calibrated Selective Cooperative Multi-UAV Localization
+# Selective Asymmetric Cooperative Localization for Multi-UAV Teams under Visual Degradation
 
-Research codebase for **Paper #2**: investigating **reliability-gated, calibrated cooperative UWB–visual localization** across multi-UAV teams on the **MILUV** dataset (`decargroup/miluv`), with focus on preventing **negative transfer** under asymmetric visual degradation (e.g., fog, low-light).
+Code, preregistered evaluation artifacts, and LaTeX manuscript for **OASA-EKF** on the **MILUV** multi-UAV dataset (`doi:10.25452/figshare.plus.28386041.v1`).
 
-## Project Structure
+## Repository Branches & Frozen Evidence
+- `paper-v1`: Active manuscript, verification scripts, reproducibility notebooks, and post-hoc (`results/v3/`) analyses.
+- `q1-v2-audit`: Immutable frozen benchmark evidence (`381d45a`), including:
+  - `prereg-task5-v1` (`88b835a`): Frozen preregistration (`results/v2/PREREGISTRATION.md`) with SHA-256 hashes of all 8 core source files before downloading any unseen sequence.
+  - `results-task5-v1` (`79efc5d`): Frozen confirmatory unseen-cohort (`n = 8`) evaluation outputs (`results/v2/task5/`).
+- `q1-upgrade-autoro`: Legacy development benchmark (`b7321f8`).
 
-```text
-├── configs/                 # MILUV camera intrinsics & UWB tag/anchor configs
-├── data/
-│   ├── raw/                 # Raw MILUV sequences (git-ignored)
-│   └── processed/           # Cached VO trajectories & indicators (git-ignored)
-├── notebooks/
-│   └── 02_oracle_colab.ipynb
-├── scripts/
-│   ├── 01_audit_miluv.py    # Audits MILUV sequences (agents, cameras, UWB, MoCap, sync)
-│   ├── 02a_extract_vo.py    # Extracts ORB-VO trajectories & visual reliability indicators
-│   └── 02b_oracle_test.py   # Evaluates 4-method oracle cooperative fusion on holdout
-├── src/
-│   ├── calibration/         # Confidence calibration models
-│   ├── degradation/         # Synthetic fog, low-light, and combined corruptions
-│   ├── evaluation/          # Trajectory & calibration metrics
-│   ├── fusion/              # Cooperative EKF / selective UWB range fusion
-│   └── vo/                  # MILUV data loader & visual odometry utilities
-├── .gitignore
-└── requirements.txt
-```
+## Environment Setup
 
-## Setup
+Pinned dependencies are recorded in `requirements.txt` (Python 3.12).
 
 ```bash
 python -m venv .venv
 # Windows PowerShell:
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-# Linux / macOS / Colab:
+# Linux / macOS / Google Colab:
 pip install -r requirements.txt
 ```
 
-## Quickstart (Pilot Sequence: `default_3_random_0`)
+## Exact Verification & Reproduction Commands
 
-1. Place `default_3_random_0` under `data/raw/default_3_random_0/`.
-2. Audit dataset streams & cross-agent sync:
-   ```bash
-   python scripts/01_audit_miluv.py
-   ```
-3. Extract monocular ORB-VO trajectories (first 25% calibration Sim(3) alignment, last 75% holdout) under clean and asymmetric fog+low-light scenarios:
-   ```bash
-   python scripts/02a_extract_vo.py
-   ```
-4. Run the 4-method Oracle Feasibility Test on the 75% holdout:
-   ```bash
-   python scripts/02b_oracle_test.py
-   ```
+### 1. Verify Preregistered File Hashes & Paper Numbers (No Dataset Required)
+```bash
+python paper/scripts/check_numbers.py
+```
+
+### 2. Reproduce Frozen Results into `results/v3/repro/` (Never Overwrites `results/v2/`)
+Download MILUV sequences from Figshare (`doi:10.25452/figshare.plus.28386041.v1`) or run `notebooks/repro_v2_colab.ipynb` in Google Colab:
+
+```bash
+# Pilot check on a single already-extracted sequence (e.g., default_3_random_0):
+python scripts/repro_v2_to_v3.py --seqs default_3_random_0 --extract-if-missing
+
+# Full unseen confirmatory cohort reproduction (requires all 8 unseen sequences):
+python scripts/repro_v2_to_v3.py --cohort unseen --download-missing --prune-raw
+```
+
+## Directory Layout
+- `audit/`: MILUV Figshare catalog (`miluv_catalog.json`).
+- `configs/`: MILUV RealSense intrinsics and UWB tag/anchor configurations.
+- `notebooks/`: Colab reproducibility notebook (`repro_v2_colab.ipynb`).
+- `paper/`: Springer Nature (`sn-jnl`) LaTeX manuscript, tables, figures, `scripts/check_numbers.py`, `Q1_GAP_REPORT.md`, and `CHANGELOG.md`.
+- `results/v2/`: Immutable frozen development (`task1`–`task3`), confirmatory (`task5`), dev-vs-unseen (`task6_dev_vs_unseen`), and figure (`task7_figures`) outputs.
+- `results/v3/`: New reproducibility and post-hoc outputs.
+- `scripts/` & `src/`: VO extraction, synthetic degradations, visual/UWB reliability calibration, and OASA-EKF fusion.
+
+## License
+Released under the [MIT License](LICENSE).
