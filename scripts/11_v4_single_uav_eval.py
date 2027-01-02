@@ -213,9 +213,13 @@ def run_one_flight(
     cv_sig_a = kin["accel_axis_std"]
     cv_v0 = max(kin["speed_axis_rms"], 0.25)
 
+    if "from_robot" not in uwb_hold.columns:
+        uwb_hold["from_robot"] = "ifo001"
+    if "to_robot" not in uwb_hold.columns:
+        uwb_hold["to_robot"] = "anchor_" + uwb_hold["anchor_id"].astype(str)
+
     uwb_nlos10 = t3_mod.inject_uwb_nlos_iid(uwb_hold, frac=0.10, seed=42)
     uwb_burst = t3_mod.inject_uwb_nlos_burst(uwb_hold, t_split, t_end, target_robot="ifo001", burst_s=5.0, seed=99)
-    # Note: inject_uwb_nlos_burst checks from_robot/to_robot; ensure column exists for anchor UWB
     rows = []
     conds = ["clean", "clean+uwb_nlos10"] + SINGLE_ASYM_CONDS
     for cond in conds:
@@ -309,7 +313,7 @@ def main() -> int:
         for fam, piv, lower_better in [("rmse_k4", piv_rmse, True), ("cov95_k4", piv_cov, False)]:
             raw_p = []
             tmp = []
-            for _, comp_name in METHODS[1:]:
+            for comp_name, _ in METHODS[1:]:
                 a = piv["OASA-EKF (Anchor)"].to_numpy()
                 b = piv[comp_name].to_numpy()
                 d = (a - b) if lower_better else (b - a)

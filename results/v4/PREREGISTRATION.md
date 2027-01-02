@@ -45,4 +45,6 @@ All 5 methods run via `scripts/11_v4_single_uav_eval.py` and `src/fusion/anchor_
 | `src/fusion/anchor_aided.py` | `002c74b82e85cc45447745a8efb9d9fdb598c124cfc95c47487a1caf3832915f` |
 | `src/reliability/model.py` | `dc784ada2cca254d221b0382818a4a96bbfa0fbd8b70527337523b65b67e4184` |
 | `src/degradation/transforms.py` | `1447c6b6e5cc973e399cbed8c4472f58a70ed2be6df72656676cf1ef67c5585a` |
-| `scripts/11_v4_single_uav_eval.py` | `4e056bf332d0c891699295b551cf45370189309f00fb42512b83fda7cd8d61e3` |
+| `scripts/11_v4_single_uav_eval.py` | `da166a69e24a5a2cef19605df423be5f6948a97572362bc3174543dd14032f64` |
+
+*(Pre-unblinding amendment `prereg-v4-r2`: Flight 1 crashed at `inject_uwb_nlos_burst` with `KeyError: 'from_robot'` before any flight completed (`0/16` checkpoints, `0` unblinded results). Fixed `from_robot`/`to_robot` adapter columns on `uwb_hold` and fixed `comp_name` tuple unpacking in `main()`, without changing any method, threshold, or statistical test.)*
