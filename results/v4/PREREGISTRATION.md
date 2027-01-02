@@ -1,6 +1,7 @@
 # v4 Preregistration: Component Validation on Unused Single-UAV MILUV Flights
 
-**Status:** Frozen, committed, and tagged (`prereg-v4`) on branch `paper-v1` **before downloading or inspecting any single-UAV MILUV flight**.
+**Status:** Frozen, committed, and tagged (`prereg-v4`, pre-execution kwarg fix `prereg-v4-r1`) on branch `paper-v1` **before any single-UAV evaluation completed**.
+**Pre-execution amendment (`prereg-v4-r1`):** On first Colab run, `scripts/11_v4_single_uav_eval.py` failed during VO extraction of flight 1 (`default_1_random3_0`) with `TypeError: align_and_save() got an unexpected keyword argument 'gt_clean_hold'` (zero fusion runs executed). Fixed keyword argument to `sidecar=gt_clean_hold` without altering any method, parameter, or test.
 **Scope note:** This is a **component validation** (visual reliability partitioning, three-regime prediction, heteroscedastic UWB noise, and asymmetric gating) using 6 static UWB anchors as always-reliable reference points. It is **not** a cooperative multi-robot localization test and says nothing about peer-isolation leakage.
 
 ---
@@ -44,4 +45,4 @@ All 5 methods run via `scripts/11_v4_single_uav_eval.py` and `src/fusion/anchor_
 | `src/fusion/anchor_aided.py` | `002c74b82e85cc45447745a8efb9d9fdb598c124cfc95c47487a1caf3832915f` |
 | `src/reliability/model.py` | `dc784ada2cca254d221b0382818a4a96bbfa0fbd8b70527337523b65b67e4184` |
 | `src/degradation/transforms.py` | `1447c6b6e5cc973e399cbed8c4472f58a70ed2be6df72656676cf1ef67c5585a` |
-| `scripts/11_v4_single_uav_eval.py` | `30b575a47cbb202306e140f6ebb803f9c3ba42bc2d0f0fe8279bd2649d4f4db7` |
+| `scripts/11_v4_single_uav_eval.py` | `4e056bf332d0c891699295b551cf45370189309f00fb42512b83fda7cd8d61e3` |

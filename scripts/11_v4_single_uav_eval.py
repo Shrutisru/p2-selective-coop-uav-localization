@@ -168,7 +168,7 @@ def extract_single_uav_vo(seq: str, ext_mod, prune_raw: bool = True) -> Path:
             pairs, k_mat, baseline_m, t_split, deg_mode=mode_name, seed=seed
         )
         ext_mod.align_and_save(
-            vo_out, pos_gt, t_split, proc_dir / mode_name / "ifo001.npz", gt_clean_hold=gt_clean_hold
+            vo_out, pos_gt, t_split, proc_dir / mode_name / "ifo001.npz", sidecar=gt_clean_hold
         )
 
     if prune_raw:
