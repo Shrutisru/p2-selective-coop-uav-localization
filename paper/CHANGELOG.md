@@ -19,3 +19,10 @@
 ## Phase 3 — Stronger Evidence Options
 - Added `paper/PHASE3_OPTIONS.md` comparing second public datasets (`HKUST-Aerial-Robotics/Omni-swarm`, `TIERS/uwb-cooperative-mrs-localization`), own hardware recordings, and no-new-data reframing with realistic journal tiers.
 
+## W2, W6, W7, W8, W9 — Master Execution
+- **W2:** Added `paper/DATASET_FEASIBILITY.md` (NO-GO across S3E, Omni-swarm, D2SLAM, TIERS, STAR-loc, MURP).
+- **W6:** Added `scripts/09_w6_baselines_and_sim.py` (published baselines on `default_3_random_0` + $N=3,6,10,15$ UAV simulation scalability).
+- **W7:** Updated `paper/sn-article.tex` (uncommented `\abstract{}`, unified `OASA-EKF` naming, added 2022–2026 Related Work + Table `tab:related_work`, fixed Table 5 caption `21`, added Section 6.7 with `tab:posthoc_pilot` & `tab:sim_scale`).
+- **W8:** Added `paper/JOURNAL_COMPARISON.md` (recommending JINT, Q1, $0 hybrid subscription), `paper/COVER_LETTER.md`, and `paper/SUPPLEMENT.md`.
+- **W9:** Added `paper/HOSTILE_REVIEWS.md` and re-verified `paper/scripts/check_numbers.py` (8/8 SHA-256 hashes, 0 table mismatches, 0 unresolved `\ref`/`\cite`).
+

@@ -84,7 +84,7 @@
 \affil[1]{\orgdiv{Department of Information and Communication Engineering}, \orgname{Pabna University of Science and Technology}, \orgaddress{\city{Pabna}, \country{Bangladesh}}}
 
 %%=============================================================%%
-%% Abstract (sn-jnl uses \abstract{Cooperative localization of UAV teams using visual odometry (VO) and ultra-wideband (UWB) ranging can spread one vehicle's visual failure to its teammates. We study OASA-EKF, a selective filter that partitions the team by per-sequence calibrated visual reliability, severs cross-covariances between reliable and unreliable agents, and gates positive UWB range errors asymmetrically. The method was developed on eight MILUV sequences and then evaluated on eight further sequences with the candidate, comparators, and tests preregistered. Visual degradation and UWB non-line-of-sight faults were injected synthetically. On the unseen cohort, the preregistered variant, without a recovery window, reduced aggregate RMSE relative to independent VO (1.735 vs.\ 1.996~m, Holm-adjusted $p=0.031$) and reduced degraded-agent path-length error relative to a soft-weighted baseline with matched gating and noise model (1.053 vs.\ 1.866, $p=0.016$). It did not improve RMSE over that baseline ($p=0.742$), and it showed higher counterfactual peer leakage (0.533 vs.\ 0.428~m, $p=0.023$). Range-only gating gave much lower path-length error than all visual-reliability methods. Covariances were strongly overconfident (95\% coverage 15--46\%). The results delimit where hard partitioning helps and where continuous down-weighting is preferable.}
+\abstract{Cooperative localization of UAV teams using visual odometry (VO) and ultra-wideband (UWB) ranging can spread one vehicle's visual failure to its teammates. We study OASA-EKF (Observability-Aware Selective Asymmetric EKF), a selective filter that partitions the team by per-sequence calibrated visual reliability, severs cross-covariances between reliable and unreliable agents, and gates positive UWB range errors asymmetrically. The method was developed on eight MILUV sequences and then evaluated on eight further unseen sequences with the primary candidate (OASA-EKF, without a post-outage recovery window), comparators, and Holm--Bonferroni tests preregistered prior to downloading the holdout data. Visual degradation and UWB non-line-of-sight faults were injected synthetically on raw imagery and ranges. On the unseen cohort, OASA-EKF reduced aggregate RMSE relative to independent VO ($1.735$ vs.\ $1.996~\mathrm{m}$, Holm-adjusted $p=0.031$) and reduced degraded-agent path-length error relative to a soft-weighted baseline with matched gating and heteroscedastic UWB noise ($1.053$ vs.\ $1.866$, $p=0.016$). However, it did not improve aggregate RMSE over that soft-weighted baseline ($p=0.742$), incurred higher counterfactual peer-isolation leakage under dynamic partition switching ($0.533$ vs.\ $0.428~\mathrm{m}$, $p=0.023$), and reversed sign relative to the recovery-window variant ($p=0.078$). Range-only gating yielded substantially lower path-length error than all visual-reliability methods, and all constant-velocity filters were strongly overconfident ($95\%$ coverage $15$--$46\%$). Post-hoc diagnostics and a $3$--$15$ UAV simulation clarify when hard selective partitioning helps and when continuous down-weighting is preferable.}
 
 \keywords{Cooperative Localization, Multi-UAV Systems, Ultra-Wideband (UWB), Visual Odometry Degradation, Selective Extended Kalman Filtering, Preregistered Evaluation, Covariance Consistency}
 
@@ -101,16 +101,34 @@ To study fault contagion with out-of-sample validation at real-time speed, we in
 \begin{enumerate}
   \item \textbf{Selective asymmetric fusion architecture.} We combine per-sequence calibrated visual reliability scoring, explicit $\mathcal{R}_k$--$\mathcal{U}_k$ cross-covariance severing, observability-aware three-regime prediction, optional post-outage recovery-window anchor exclusion, heteroscedastic RF-aware UWB noise calibration, and physics-informed asymmetric positive-bias NLOS gating in a centralized EKF running at $0.65~\mathrm{ms/step}$.
   \item \textbf{Implementation invariants.} Under a static reliable partition (Assumption~\ref{assump:static}), the block-decoupled updates leave reliable peers unaffected (Theorem~\ref{thm:invariance}), and the Joseph-form update~\cite{ref9} preserves positive semi-definiteness (Proposition~\ref{prop:psd}). These follow from the filter structure and do not cover dynamic partition switching.
-  \item \textbf{PSD-audited development benchmark with sequence-level inference.} Across $8$ real 3-UAV MILUV development sequences~\cite{ref10} (sparse $1.50$--$1.57~\mathrm{Hz}$ and dense $21.77$--$33.38~\mathrm{Hz}$ UWB regimes), $11$ conditions ($2$ clean $+$ $9$ asymmetric faults), and $21$ distinct evaluated variants (including matched-gate, matched-noise comparators \textsc{Soft-Weighted+AsymGate+Het} and \textsc{Equal+AsymGate (NoVis)}), we pre-commit a sequence-level analysis plan (\texttt{results/v2/STATS\_PLAN.md}) using whole-sequence bootstrap CIs ($B = 10{,}000$, seed~$7$), Holm--Bonferroni family correction, and full eigenvalue auditing ($0/1{,}056$ negative-eigenvalue runs).
-  \item \textbf{Preregistered confirmatory evaluation on $8$ unseen sequences and honest reversal analysis.} Before downloading any holdout sequence, we froze code hashes, hyperparameters, comparators, and hypotheses in \texttt{results/v2/PREREGISTRATION.md} (Git tag \texttt{prereg-task5-v1}). On the $8$ unseen MILUV sequences, we confirm aggregate RMSE improvement over Independent VO and $|\mathrm{PR3}-1|$ reduction over \textsc{Soft-Weighted+AsymGate+Het}, while transparently confirming a reversal on counterfactual peer isolation leakage favoring \textsc{Soft-Weighted+AsymGate+Het}, a null aggregate RMSE difference against \textsc{Soft-Weighted+AsymGate+Het}, and a dev-selection reversal for removing the recovery window (\texttt{v4-NoRec} vs.\ \textsc{Safe-Sel v4 (Full)}). We supply saved-CSV diagnostics explaining how dynamic partition switching, dense-UWB rejections, single-anchor observability loss, and constant-velocity overconfidence govern these outcomes.
+  \item \textbf{PSD-audited development benchmark with sequence-level inference.} Across $8$ real 3-UAV MILUV development sequences~\cite{ref10} (sparse $1.50$--$1.57~\mathrm{Hz}$ and dense $21.77$--$33.38~\mathrm{Hz}$ UWB regimes), $11$ conditions ($2$ clean $+$ $9$ asymmetric faults), and $21$ distinct evaluated variants (including matched-gate, matched-noise comparators \textsc{Soft-Weighted+AsymGate+Het} and \textsc{Equal+AsymGate (NoVis)}), we pre-commit a sequence-level analysis plan using whole-sequence bootstrap CIs ($B = 10{,}000$, seed~$7$), Holm--Bonferroni family correction, and full eigenvalue auditing ($0/1{,}056$ negative-eigenvalue runs).
+  \item \textbf{Preregistered confirmatory evaluation on $8$ unseen sequences and honest boundary analysis.} Before downloading any holdout sequence, we froze code hashes, hyperparameters, comparators, and hypotheses (Git tag \texttt{prereg-task5-v1}). On the $8$ unseen MILUV sequences, OASA-EKF confirms aggregate RMSE improvement over Independent VO and $|\mathrm{PR3}-1|$ reduction over \textsc{Soft-Weighted+AsymGate+Het}, while transparently confirming a reversal on counterfactual peer-isolation leakage favoring \textsc{Soft-Weighted+AsymGate+Het}, a null aggregate RMSE difference against \textsc{Soft-Weighted+AsymGate+Het}, and a development-selection reversal for removing the recovery window (OASA-EKF vs.\ OASA-EKF+Rec). Post-hoc diagnostics and a $3$--$15$ UAV simulation explain how dynamic switching, dense-UWB rejections, single-anchor observability loss, and constant-velocity overconfidence govern these operating boundaries.
 \end{enumerate}
 
 %%=============================================================%%
 \section{Related Work}\label{sec:related}
 %%=============================================================%%
-Cooperative multi-robot localization using peer-to-peer ranging balances communication efficiency against statistical consistency. Classical joint EKF frameworks~\cite{ref1} and modern asynchronous or visual-inertial-UWB swarm estimators~\cite{ref2,ref11,ref12} achieve strong accuracy when onboard odometry errors are well modeled, and public benchmarks such as MILUV~\cite{ref10} enable reproducible multi-UAV evaluation with real UWB and visual streams. To handle unknown inter-robot correlations without centralized bookkeeping, conservative fusion rules such as Covariance Intersection~\cite{ref13} and Split-CI~\cite{ref7,ref8} eliminate cross-covariance tracking errors at the expense of inflated uncertainty bounds and reduced localization sharpness.
+Cooperative multi-robot localization using peer-to-peer ranging balances communication efficiency against statistical consistency. Classical joint EKF frameworks~\cite{ref1} and recursive decentralized estimators~\cite{ref11} achieve strong accuracy when onboard odometry errors are well modeled, but suffer fault contagion when one robot's visual odometry fails silently. Recent aerial swarm systems—including Omni-Swarm~\cite{ref2}, $\mathrm{D}^2$SLAM~\cite{ref25}, passive UWB–IMU preintegration~\cite{ref12}, and constrained-communication relative pose estimation (MURP)~\cite{ref26}—advance decentralized visual-inertial-UWB estimation, while public benchmarks such as MILUV~\cite{ref10} enable reproducible multi-UAV evaluation with real UWB and stereo visual streams. To handle unknown inter-robot correlations without centralized bookkeeping, conservative fusion rules such as Covariance Intersection~\cite{ref13} and Split-CI~\cite{ref7,ref8} eliminate cross-covariance tracking errors at the expense of inflated uncertainty bounds and reduced localization sharpness.
 
-In parallel, robust estimation techniques including $\chi^2$-NIS / Mahalanobis innovation gating~\cite{ref3,ref4}, Huber weighting~\cite{ref14}, and redescending Cauchy or heavy-tailed M-estimators~\cite{ref5,ref6} suppress sporadic non-line-of-sight (NLOS) UWB spikes, complementing dedicated UWB calibration and NLOS identification/mitigation models~\cite{ref15,ref16}. Because range-only defenses inspect only scalar range residuals, they exhibit endpoint ambiguity during sustained single-agent VO failure. Incorporating onboard visual quality indicators audited with distribution-free conformal calibration tools~\cite{ref17,ref18,ref19} breaks this symmetry by distinguishing healthy anchors from visually degraded receivers. OASA-EKF bridges these lines of work by pairing visual-reliability partitioning with exact cross-covariance severing, heteroscedastic UWB noise calibration, observability-aware damped dynamics, and a strictly PSD $\mathcal{U}$-subsystem Joseph-form update~\cite{ref9}.
+In parallel, robust estimation techniques including $\chi^2$-NIS / Mahalanobis innovation gating~\cite{ref3,ref4}, Huber weighting~\cite{ref14}, and redescending Cauchy or heavy-tailed M-estimators~\cite{ref5,ref6} suppress sporadic non-line-of-sight (NLOS) UWB spikes, complementing dedicated UWB calibration and NLOS identification/mitigation models~\cite{ref15,ref16}. Because range-only defenses inspect only scalar range residuals, they exhibit endpoint ambiguity during sustained single-agent VO failure. Incorporating onboard visual quality indicators audited with distribution-free conformal calibration tools~\cite{ref17,ref18,ref19} breaks this symmetry by distinguishing healthy anchors from visually degraded receivers. OASA-EKF bridges these lines of work by pairing visual-reliability partitioning with exact cross-covariance severing, heteroscedastic UWB noise calibration, observability-aware damped dynamics, and a strictly PSD $\mathcal{U}$-subsystem Joseph-form update~\cite{ref9} (Table~\ref{tab:related_work}).
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of recent cooperative multi-robot UWB/vision localization approaches.}\label{tab:related_work}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Work & Sensors & Fault / NLOS Defense & Correlation Handling & Preregistered Eval. \\
+\midrule
+Roumeliotis \& Bekey~\cite{ref1} & Odom + Range & None / $\chi^2$ gate & Full joint EKF & No \\
+Luft et al.~\cite{ref11} & Odom + Range & $\chi^2$ gate & Factorized decentralized & No \\
+Split-CI~\cite{ref7,ref8} & Odom + Range & Conservative bound & Decoupled CI bound & No \\
+Omni-Swarm~\cite{ref2} / $\mathrm{D}^2$SLAM~\cite{ref25} & Fisheye VIO + UWB & Outlier rejection & Decentralized graph & No (2--3 UAVs) \\
+Shalaby et al.~\cite{ref12,ref16} & IMU + Passive UWB & Power/bias model & Joint / relative EKF & No (MILUV) \\
+MURP~\cite{ref26} & Multi-UWB & Geometric constraints & Pairwise pose & No \\
+\textbf{OASA-EKF (Ours)} & Stereo VO + UWB & Vis. reliability + asym. gate & $\mathcal{R}_k$--$\mathcal{U}_k$ severing + Joseph & \textbf{Yes ($n=8$ unseen)} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 %%=============================================================%%
 \section{Methodology}\label{sec:method}
@@ -182,7 +200,7 @@ All sequence-specific parameters are fitted strictly on nominal calibration data
 \end{enumerate}
 
 \subsection{Dynamic Reliability Partition and Three-Regime Prediction}\label{sec:prediction}
-At each epoch $t_k$, an agent is marked instantaneously reliable if $e_{i,k} = (\mathrm{rel}_i(t_k) = 1) \wedge (p_{\mathrm{raw},i}(t_k) \ge 0.15)$. In \textsc{Safe-Sel v4 (Full)}, once an outage lasts at least $0.5~\mathrm{s}$, the agent enters a $2.0~\mathrm{s}$ post-recovery window ($\mathrm{rec}_{i,k} = 1$) during which it propagates with relaxed VO noise ($\sigma_{\mathrm{vo}}^{\mathrm{rec}} = 0.06~\mathrm{m}$) and is excluded from acting as a UWB anchor. The reliable anchor set $\mathcal{R}_k$ and unreliable/relocking set $\mathcal{U}_k$ are
+At each epoch $t_k$, an agent is marked instantaneously reliable if $e_{i,k} = (\mathrm{rel}_i(t_k) = 1) \wedge (p_{\mathrm{raw},i}(t_k) \ge 0.15)$. Throughout this paper, \textbf{OASA-EKF} denotes our primary preregistered variant (labeled \texttt{v4-NoRec} in archived tables), in which agents re-enter $\mathcal{R}_k$ immediately upon $e_{i,k} = 1$ ($\mathrm{rec}_{i,k} \equiv 0$). We also evaluate \textbf{OASA-EKF+Rec} (labeled \texttt{v4 Full} in archived tables), in which once an outage lasts at least $0.5~\mathrm{s}$, the agent enters a $2.0~\mathrm{s}$ post-recovery window ($\mathrm{rec}_{i,k} = 1$) during which it propagates with relaxed VO noise ($\sigma_{\mathrm{vo}}^{\mathrm{rec}} = 0.06~\mathrm{m}$) and is excluded from acting as a UWB anchor. The reliable anchor set $\mathcal{R}_k$ and unreliable/relocking set $\mathcal{U}_k$ are
 \begin{equation}\label{eq:partition}
   \mathcal{R}_k = \{i \in \mathcal{V} : e_{i,k} = 1 \wedge \mathrm{rec}_{i,k} = 0\}, \qquad
   \mathcal{U}_k = \mathcal{V} \setminus \mathcal{R}_k.
@@ -343,7 +361,7 @@ We evaluate on $16$ real 3-UAV sequences from the MILUV dataset~\cite{ref10}, pa
 \subsection{Fault Conditions, Methods, and UWB Noise/Gate Audit}\label{sec:faults}
 Each sequence is evaluated on identical calibration/holdout splits and $10~\mathrm{Hz}$ grids across $11$ conditions: $2$ clean sanity checks (\texttt{clean}, \texttt{clean+uwb\_nlos10}) excluded from statistical testing, and $9$ asymmetric faults: \texttt{severe\_fog}, \texttt{depth\_fog}, \texttt{mild\_fog\_lowlight}, \texttt{motion\_blur}, \texttt{intermittent\_fog}, \texttt{camera\_blackout}, \texttt{two\_agent\_fog} (\texttt{ifo002} and \texttt{ifo003} degraded simultaneously), \texttt{severe\_fog+uwb\_nlos10} ($10\%$ i.i.d.\ positive bias in $[1.5, 4.0]~\mathrm{m}$), and \texttt{severe\_fog+uwb\_nlos\_burst} (two $5~\mathrm{s}$ bursts of $[2.0, 4.0]~\mathrm{m}$ bias on \texttt{ifo003}).
 
-To separate visual-reliability partitioning from asymmetric gating and heteroscedastic UWB noise modeling, we audited the exact $\sigma_r$ and gate configuration of every gated baseline on the development cohort (\texttt{task3\_uwb\_sigma\_audit.csv}, Table~\ref{tab:uwb_audit}). Crucially, all four gated methods entering the five-method preregistered Task~5 comparison---\texttt{v4-NoRec}, \textsc{Safe-Sel v4 (Full)}, \textsc{Soft-Weighted+AsymGate+Het}, and \textsc{Equal+AsymGate (NoVis)}---share the exact same heteroscedastic noise model (\texttt{sig\_het\_cur}) and asymmetric gate ($[-4.0, 2.6]\sigma$, Huber divisor $1.345$). Variants omitting \textsc{+Het} (such as \textsc{Soft-Weighted+AsymGate}, homogeneous \texttt{uwb\_sigma}) are excluded from the five-method cross-cohort comparison.
+To separate visual-reliability partitioning from asymmetric gating and heteroscedastic UWB noise modeling, we audited the exact $\sigma_r$ and gate configuration of every gated baseline on the development cohort (Table~\ref{tab:uwb_audit}). Crucially, all four gated methods entering the five-method preregistered comparison---OASA-EKF (\texttt{v4-NoRec}), OASA-EKF+Rec (\texttt{v4 Full}), \textsc{Soft-Weighted+AsymGate+Het}, and \textsc{Equal+AsymGate (NoVis)}---share the exact same heteroscedastic noise model $\sigma_{r,m}$ and asymmetric gate ($[-4.0, 2.6]\sigma$, Huber divisor $1.345$). Variants omitting \textsc{+Het} (such as \textsc{Soft-Weighted+AsymGate}, homogeneous $\sigma_r$) are excluded from the five-method cross-cohort comparison.
 
 \input{table2.tex}
 
@@ -402,7 +420,7 @@ Table~\ref{tab:table4} reproduces the complete pre-committed Task~3 sequence-lev
 For completeness and comparability across $21$ distinct baselines and ablations, Table~\ref{tab:table5} lists run-level descriptive statistics across the $8 \times 9 = 72$ asymmetric fault runs on the development cohort (NOT confirmatory; no $p$-values). On the matched asymmetric gate ($[-4.0, 2.6]\sigma$, divisor $1.345$), gating lowers \textsc{Equal-Weight} RMSE from $1.6189$ to $1.5716~\mathrm{m}$ and \textsc{Cauchy M-Est} from $1.6215$ to $1.5717~\mathrm{m}$, while \textsc{Split-CI} remains highest ($1.7571 / 1.7536~\mathrm{m}$). Adding gating and heteroscedastic noise to \textsc{Soft-Weighted (Vis)} lowers its descriptive mean RMSE from $1.4470$ to $1.4107~\mathrm{m}$ and $|\mathrm{PR3}-1|$ from $2.5298$ to $2.2734$ (still $84.3\%$ higher than \texttt{v4-NoRec}'s $1.2335$ on dev; i.e., \texttt{v4-NoRec} is $45.7\%$ lower).
 
 % TODO: Match filename & label to your uploaded Table 5 file.
-\inputtableorplaceholder{table5.tex}{Descriptive 72-run summary across all 22 baselines and ablations on the development cohort (NOT confirmatory; no $p$-values).}{tab:table5}
+\inputtableorplaceholder{table5.tex}{Descriptive 72-run summary across all 21 distinct baselines and ablations on the development cohort (NOT confirmatory; no $p$-values).}{tab:table5}
 
 \subsection{Cross-Cohort Comparison: Dev ($n = 8$) vs.\ Unseen ($n = 8$) vs.\ Combined ($n = 16$, Descriptive)}\label{sec:cross_cohort}
 Table~\ref{tab:table6} compares all five Task~5 methods across the development cohort, unseen holdout, and descriptive combined pool ($n = 16$, no $p$-values), while Table~\ref{tab:table7} and Figs.~\ref{fig:fig3}--\ref{fig:fig4} expose single-sequence drivers across all $16$ sequences:
@@ -472,6 +490,47 @@ Single-Cue (\texttt{log\_inliers} only) & 0.9104 & 0.8910 & 0.0845 & 0.0764 \\
   \item \textbf{Oracle invariance, PSD audit, and runtime:} Across $24$ oracle-partition runs (including \texttt{two\_agent\_fog} with $\mathcal{U} \leftrightarrow \mathcal{U}$ active), maximum clean-peer position deviation was exactly $0.000~\mathrm{m}$, empirically verifying Theorem~\ref{thm:invariance}. All $12 \times 88 = 1{,}056$ audited runs exhibited $0/1{,}056$ pre-projection eigenvalues below $-10^{-9}$ (Remark~\ref{rem:psdaudit}), with $0.65~\mathrm{ms/step}$ average CPU runtime ($\approx 1{,}538~\mathrm{Hz}$).
 \end{itemize}
 
+\subsection{Post-Hoc Mechanism, Robustness, and Scalability Analyses (Descriptive Only)}\label{sec:posthoc_extras}
+To address methodological questions exposed by the preregistered evaluation without altering any confirmatory test, we conducted post-hoc descriptive experiments on the pilot sequence \texttt{default\_3\_random\_0} and a multi-UAV simulation (Tables~\ref{tab:posthoc_pilot} and~\ref{tab:sim_scale}):
+\begin{itemize}
+  \item \textbf{Image-level fault verification \& detector sensitivity:} All six visual corruptions are applied directly to raw stereo images prior to feature detection and KLT tracking. On \texttt{default\_3\_random\_0}, the visual reliability detector achieves $\mathrm{TPR} = 99.5\%$ ($\mathrm{FPR} = 0.0\%$, lag $0.3~\mathrm{s}$) on \texttt{severe\_fog}, \texttt{depth\_fog}, and \texttt{two\_agent\_fog}; $98.0\%$ ($\mathrm{FPR}=4.95\%$, lag $0.2~\mathrm{s}$) on \texttt{intermittent\_fog}; and $96.7\%$ ($\mathrm{FPR}=3.03\%$, lag $0.2~\mathrm{s}$) on \texttt{camera\_blackout}. Conversely, \texttt{mild\_fog\_lowlight} ($\mathrm{TPR}=57.5\%$, mean $p_{\mathrm{ema}}=0.415$ near $\tau_{\mathrm{off}}=0.35$) and \texttt{motion\_blur} ($\mathrm{TPR}=19.1\%$, lag $1.2~\mathrm{s}$, mean $p_{\mathrm{ema}}=0.740$) operate near the switching boundary, explaining the frequent recovery-window triggers ($271.4$ steps/run) observed in \texttt{mild\_fog\_lowlight}.
+  \item \textbf{Causal VO resampling, GT-free calibration, and multi-seed NLOS:} Replacing linear VO interpolation with strictly causal zero-order hold (ZOH) increases mean RMSE slightly ($0.762 \to 0.829~\mathrm{m}$ for OASA-EKF across $11$ conditions) while reducing $|\mathrm{PR3}-1|$ ($1.346 \to 0.936$). Ground-truth-free calibration (VO second-difference MAD and VO-only UWB MAD, $\sigma_r=0.382~\mathrm{m}$) closely tracks GT-referenced calibration ($0.884$ vs.\ $0.860~\mathrm{m}$). Across five NLOS random seeds ($42$--$46$), OASA-EKF remains consistent on \texttt{uwb\_nlos10} ($0.598 \pm 0.009~\mathrm{m}$) and outperforms \textsc{Soft+Gate+Het} on \texttt{uwb\_nlos\_burst} ($0.641 \pm 0.029$ vs.\ $0.896 \pm 0.029~\mathrm{m}$).
+  \item \textbf{Covariance overconfidence diagnosis:} On all $8$ unseen sequences, $\sigma_{\mathrm{vo}}$ hits its $0.0080~\mathrm{m}$ floor, and dense UWB ($474.1$ rejections/run) drives $\mathrm{ANEES}_{\mathrm{peer}} = 129.29$ ($\mathrm{Cov95} = 22.6\%$) versus $13.75$ ($\mathrm{Cov95} = 39.8\%$) on sparse UWB. On \texttt{default\_3\_random\_0} (\texttt{severe\_fog}), inflating $\sigma_{\mathrm{vo}}$ by $3\times$ ($0.024~\mathrm{m}$) lifts clean-peer $\mathrm{Cov95}$ from $63.3\%$ to $100.0\%$ ($\mathrm{ANEES}_{\mathrm{peer}} = 1.25$) while also lowering aggregate RMSE ($0.598 \to 0.534~\mathrm{m}$).
+  \item \textbf{Published baselines and $N > 3$ simulation scalability:} On \texttt{default\_3\_random\_0}, OASA-EKF ($0.860~\mathrm{m}$) and \textsc{Soft+Gate+Het} ($0.837~\mathrm{m}$) outperform \textsc{Independent VO} ($1.263~\mathrm{m}$), \textsc{Chang (2014) Cauchy} ($1.285~\mathrm{m}$), \textsc{Split-CI} ($1.285~\mathrm{m}$), \textsc{Roumeliotis \& Bekey (2002) Joint EKF} ($1.308~\mathrm{m}$), and \textsc{Luft et al. (2018) Decentralized EKF} ($1.349~\mathrm{m}$). In a $3$--$15$ UAV simulation with $\lfloor N/3 \rfloor$ degraded agents (Table~\ref{tab:sim_scale}), OASA-EKF's advantage grows with team size ($0.444$ vs.\ $1.675~\mathrm{m}$ for \textsc{Soft+AsymGate} at $N=15$) because redundant healthy anchors ($\ge 4$) restore geometric observability, while running in $4.89~\mathrm{ms/step}$ ($>200~\mathrm{Hz}$) on CPU.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Post-hoc pilot diagnostics on \texttt{default\_3\_random\_0} (descriptive only; CPU: Intel64 12-core, $0.269~\mathrm{ms/step}$, $3{,}717~\mathrm{Hz}$).}\label{tab:posthoc_pilot}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Analysis & Variant / Condition & Agg.\ RMSE (m) & Clean-Peer RMSE / Cov95 & Notes \\
+\midrule
+Resampling (11 conds) & OASA-EKF (Interp / Causal ZOH) & 0.762 / 0.829 & Cov95: 46.8\% / 46.0\% & $|\mathrm{PR3}-1|$: 1.346 / 0.936 \\
+Calibration (9 conds) & GT-Referenced / GT-Free & 0.860 / 0.884 & Cov95: 43.6\% / 43.2\% & $\sigma_r$: 0.347 / 0.382 m \\
+5 NLOS Seeds (Burst) & OASA-EKF / Soft+Gate+Het / Chi2+Gate & 0.641 / 0.896 / 1.410 & --- & SD: 0.029 / 0.029 / 0.000 \\
+Cov.\ Inflation (\texttt{sev\_fog}) & $1\times$ ($0.008$) / $3\times$ ($0.024$) / $8\times$ ($0.064$) & 0.598 / 0.534 / 0.644 & Cov95: 63.3\% / 100.0\% / 100.0\% & $\mathrm{ANEES}_{\mathrm{peer}}$: 9.42 / 1.25 / 0.25 \\
+Published Baselines & Luft et al.~\cite{ref11} / Joint~\cite{ref1} / Split-CI~\cite{ref7} & 1.349 / 1.308 / 1.285 & Peer: 0.944 / 0.626 / 0.705 m & Indep.\ VO: 1.263 m \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Simulation scalability study ($N \in \{3, 6, 10, 15\}$ UAVs, $\lfloor N/3 \rfloor$ degraded; clearly labelled simulation).}\label{tab:sim_scale}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$N$ ($N_{\mathrm{deg}}$) & Method & Agg.\ RMSE (m) & Clean-Peer RMSE (m) & Degraded RMSE (m) & CPU (ms/step) \\
+\midrule
+3 (1) & Indep.\ VO / Equal EKF & 18.436 / 18.486 & 0.346 / 0.351 & 31.928 / 32.015 & 0.129 / 0.222 \\
+3 (1) & Soft+AsymGate / OASA-EKF & 3.055 / 2.848 & 0.514 / 0.282 & 5.241 / 4.915 & 0.266 / 0.260 \\
+6 (2) & Soft+AsymGate / OASA-EKF & 2.050 / 0.865 & 0.682 / 0.311 & 3.407 / 1.418 & 0.780 / 0.753 \\
+10 (3) & Soft+AsymGate / OASA-EKF & 1.579 / 0.501 & 0.584 / 0.283 & 2.700 / 0.787 & 2.813 / 3.036 \\
+15 (5) & Soft+AsymGate / OASA-EKF & 1.675 / 0.444 & 0.499 / 0.269 & 2.788 / 0.654 & 5.125 / 4.888 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 %%=============================================================%%
 \section{Discussion and Limitations}\label{sec:discussion}
 %%=============================================================%%
@@ -521,7 +580,7 @@ We presented OASA-EKF, a selective cooperative localization filter, and evaluate
 %%=============================================================%%
 %% Embedded Bibliography (No external .bib file needed)
 %%=============================================================%%
-\begin{thebibliography}{24}
+\begin{thebibliography}{26}
 
 \bibitem{ref1}
 Roumeliotis, S.I., Bekey, G.A.: Distributed multirobot localization.
@@ -642,6 +701,16 @@ Monthly Weather Review \textbf{78}(1), 1--3 (1950).
 Guo, C., Pleiss, G., Sun, Y., Weinberger, K.Q.: On calibration of modern neural networks.
 In: Proceedings of the 34th International Conference on Machine Learning, Proceedings of Machine Learning Research, vol.~70, pp.~1321--1330. PMLR, Sydney, NSW, Australia (2017).
 \url{https://proceedings.mlr.press/v70/guo17a.html}
+
+\bibitem{ref25}
+Xu, H., Liu, P., Chen, X., Shen, S.: $\mathrm{D}^2$SLAM: Decentralized and distributed collaborative visual-inertial SLAM system for aerial swarm.
+IEEE Transactions on Robotics \textbf{40}, 3445--3464 (2024).
+\url{https://doi.org/10.1109/TRO.2024.3422003}
+
+\bibitem{ref26}
+Fishberg, A., et al.: MURP: Multi-agent ultra-wideband relative pose estimation with constrained communications in 3D environments.
+IEEE Robotics and Automation Letters \textbf{9}(11), 10612--10619 (2024).
+\url{https://doi.org/10.1109/LRA.2024.3451393}
 
 \end{thebibliography}
 
