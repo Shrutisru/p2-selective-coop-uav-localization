@@ -14,10 +14,10 @@
   - Developed & verified `src/fusion/anchor_aided.py` on spent `default_3_random_0/ifo003` (`OASA-EKF (Anchor)` `0.443 m` vs `VO Only` `1.914 m`).
   - Preregistered `results/v4/PREREGISTRATION.md`, tagged `prereg-v4`, and pushed before downloading any single-UAV flight.
 
-## In Progress / Exact Next Command (Run in Google Colab)
-- Local Figshare download (~35 GB across 16 single-UAV flights at ~300 KB/s) and local `pdflatex` (not installed on Windows) are impractical/unavailable locally.
-- **Exact next step:** Open `notebooks/v4_single_uav_colab.ipynb` in Google Colab to execute:
-  ```bash
-  python scripts/11_v4_single_uav_eval.py --download-missing --prune-raw
-  ```
-  then commit `results/v4/*.csv`, tag `results-v4`, compile `paper/sn-article.tex` with `pdflatex`, inspect every page, and populate Section 6.8.
+## In Progress / Live Execution Status
+- **Colab (`v4_single_uav_colab.ipynb`):**
+  - `git pull origin paper-v1` (`9ba5d9a`, tag `prereg-v4-r1`) succeeded.
+  - `paper/scripts/check_numbers.py` passed on Colab (`8/8` `v2` hashes, `7/7` `v4` hashes, `0` table mismatches).
+  - `pdflatex` compiled `paper/sn-article.pdf` (`39 pages`, `724,628 bytes`, `0` errors, `0` undefined refs/cites).
+  - `python scripts/11_v4_single_uav_eval.py --download-missing --prune-raw` is **currently running** in the open Colab tab (2-vCPU runtime; estimated ~6–8 h total for all 16 flights).
+- **Exact next step (once Colab finishes):** Read `results/v4/v4_confirmatory_stats.csv`, `results/v4/v4_obstacle_flights_desc.csv`, and `results/v4/v4_per_flight_non_obstacle.csv`, `git add -f results/v4/*.csv`, tag `results-v4`, populate Section 6.8 in `paper/sn-article.tex`, recompile PDF, and re-run `check_numbers.py`.
