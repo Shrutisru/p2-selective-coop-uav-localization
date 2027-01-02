@@ -5,7 +5,7 @@
 
 Dear Editor-in-Chief,
 
-Please find enclosed our manuscript, **"Selective Asymmetric Cooperative Localization for Multi-UAV Teams under Visual Degradation: A Preregistered Evaluation,"** by Sumya Akter Srutty, Abul Barakat Md Yahiya Abid, and Torun Debnath, for consideration as an original research article in the *Journal of Intelligent & Robotic Systems*.
+Please find enclosed our manuscript, **"Selective Asymmetric Cooperative Localization for Multi-UAV Teams under Visual Degradation: A Preregistered Evaluation,"** by Sumya Akter Srutty, Abul Barakat Md Yahiya Abid, and Tarun Debnath, for consideration as an original research article in the *Journal of Intelligent & Robotic Systems*.
 
 Multi-UAV teams operating in GPS-denied environments rely on visual odometry (VO) fused with peer-to-peer ultra-wideband (UWB) ranging, yet asymmetric visual faults (localized fog, low-light, motion blur, or camera blackout) can propagate error to healthy teammates through shared range updates and cross-covariances. We present **OASA-EKF** (Observability-Aware Selective Asymmetric EKF), which combines per-sequence calibrated visual reliability partitioning, explicit cross-covariance severing, observability-aware three-regime prediction, heteroscedastic RF-aware UWB noise calibration, and asymmetric positive-bias NLOS gating.
 

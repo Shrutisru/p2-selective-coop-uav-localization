@@ -1,6 +1,6 @@
 # Phase 3: Options & Costs for Stronger Q1 Evidence
 
-Because all 16 three-UAV sequences in MILUV are already spent (8 development + 8 unseen confirmatory), **no new confirmatory test can be run on MILUV**. Below are the verified options for Sumya Akter Srutty and her supervisor (Torun Debnath) to choose before Phase 4/5.
+Because all 16 three-UAV sequences in MILUV are already spent (8 development + 8 unseen confirmatory), **no new confirmatory test can be run on MILUV**. Below are the verified options for Sumya Akter Srutty and her supervisor (Tarun Debnath) to choose before Phase 4/5.
 
 ---
 
