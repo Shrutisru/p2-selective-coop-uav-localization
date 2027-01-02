@@ -1,0 +1,24 @@
+\begin{table}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{UWB noise model and innovation gate per method (development configuration audit).}\label{tab:uwb_audit}
+\begin{tabular}{lll}
+\toprule
+Method & UWB $\sigma_r$ & Gate, Huber divisor \\
+\midrule
+Equal-Weight UWB & Homog. & Sym. $4\sigma$, divisor 2.0 \\
+Equal-Weight +AsymGate & Homog. & Asym. $[-4.0,2.6]\sigma$, 1.345 \\
+Equal+Chi2-NIS (NoVis) & Heterosc. & Sym. $\chi^2$ 6.635, divisor 1.345 \\
+Equal+AsymGate (NoVis) [Chi2+Gate] & Heterosc. & Asym. $[-4.0,2.6]\sigma$, 1.345 \\
+Cauchy M-Est (NoVis) & Heterosc. & Sym. $10\sigma$, Cauchy IRLS \\
+Cauchy M-Est +AsymGate & Heterosc. & Yes ([-4.0, 2.6], Cauchy IRLS) \\
+Split-CI (NoVis) & Heterosc. & Sym. $4\sigma$, divisor 2.0 \\
+Split-CI +AsymGate & Heterosc. & Asym. $[-4.0,2.6]\sigma$, 1.345 \\
+Soft-Weighted (Vis) & Homog. & Sym. $4\sigma$, divisor 2.0 \\
+Soft-Weighted +AsymGate & Homog. & Asym. $[-4.0,2.6]\sigma$, 1.345 \\
+Soft-Weighted +AsymGate +Het & Heterosc. & Asym. $[-4.0,2.6]\sigma$, 1.345 \\
+Safe-Sel v4 (Full) & Heterosc. & Asym. $[-4.0,2.6]\sigma$, 1.345 \\
+v4-NoRec & Heterosc. & Asym. $[-4.0,2.6]\sigma$, 1.345 \\
+v4 - Het UWB Noise & Homog. & Asym. $[-4.0,2.6]\sigma$, 1.345 \\
+\bottomrule
+\end{tabular}
+\end{table}

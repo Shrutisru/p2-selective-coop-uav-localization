@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\caption{Per-condition mean aggregate RMSE (m) across all 4 MILUV 3-UAV sequences. Best non-oracle method in bold.}
+\label{tab:per_condition}
+\begin{tabular}{lccccccc}
+\toprule
+Condition & Indep & Equal & Chi$^2$-NIS & Soft & Safe-Sel v2 & Safe-Sel v3 & Oracle \\
+\midrule
+clean & 0.712 & 0.586 & 0.586 & 0.606 & 0.584 & \textbf{0.582} & 0.586 \\
+severe\_fog & 1.522 & 1.613 & 1.638 & \textbf{1.083} & 1.202 & 1.172 & 1.131 \\
+mild\_fog\_lowlight & 0.855 & \textbf{0.715} & 0.720 & 0.793 & 0.897 & 0.844 & 1.131 \\
+motion\_blur & 0.782 & \textbf{0.705} & 0.711 & 0.787 & 0.904 & 0.775 & 1.131 \\
+intermittent\_fog & 2.485 & 2.392 & 2.447 & \textbf{1.472} & 1.578 & 1.499 & 1.582 \\
+camera\_blackout & 1.973 & 1.897 & \textbf{1.862} & 2.045 & 1.966 & 2.008 & 2.076 \\
+two\_agent\_fog & 1.905 & 2.003 & 2.056 & 2.214 & \textbf{1.718} & 1.861 & 2.239 \\
+clean{+}uwb\_nlos10 & 0.712 & 0.589 & 0.587 & 0.610 & 0.588 & \textbf{0.586} & 0.589 \\
+severe\_fog{+}uwb\_nlos10 & 1.522 & 1.614 & 1.659 & 1.226 & 1.205 & \textbf{1.149} & 1.174 \\
+severe\_fog{+}uwb\_nlos\_burst & 1.522 & 1.636 & 1.635 & 1.350 & 1.221 & \textbf{1.201} & 1.553 \\
+\bottomrule
+\end{tabular}
+\end{table*}

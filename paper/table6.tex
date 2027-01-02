@@ -1,0 +1,27 @@
+\begin{table}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Sequence-level means by cohort (descriptive; only the unseen cohort was tested). Deg.: drop-degraded leakage.}\label{tab:table6}
+\begin{tabular}{llrrrr}
+\toprule
+Cohort & Method & RMSE (m) & $|\mathrm{PR3}-1|$ & Leakage (m) & Deg. (m) \\
+\midrule
+Dev (8) & v4-NoRec & 1.404 & 1.233 & 0.435 & 0.228 \\
+Dev (8) & v4 Full & 1.431 & 1.277 & 0.489 & 0.265 \\
+Dev (8) & Soft+Gate+Het & 1.411 & 2.273 & 0.427 & 0.207 \\
+Dev (8) & Chi2+Gate & 1.572 & 0.275 & 0.561 & 0.533 \\
+Dev (8) & Indep. VO & 1.637 & 0.338 & 0.000 & 0.000 \\
+\midrule
+Unseen (8) & v4-NoRec & 1.735 & 1.053 & 0.533 & 0.318 \\
+Unseen (8) & v4 Full & 1.712 & 1.108 & 0.533 & 0.308 \\
+Unseen (8) & Soft+Gate+Het & 1.715 & 1.866 & 0.428 & 0.257 \\
+Unseen (8) & Chi2+Gate & 1.876 & 0.292 & 0.734 & 0.685 \\
+Unseen (8) & Indep. VO & 1.996 & 0.360 & 0.000 & 0.000 \\
+\midrule
+Combined (16) & v4-NoRec & 1.569 & 1.143 & 0.484 & 0.273 \\
+Combined (16) & v4 Full & 1.571 & 1.192 & 0.511 & 0.286 \\
+Combined (16) & Soft+Gate+Het & 1.563 & 2.070 & 0.428 & 0.232 \\
+Combined (16) & Chi2+Gate & 1.724 & 0.284 & 0.648 & 0.609 \\
+Combined (16) & Indep. VO & 1.816 & 0.349 & 0.000 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

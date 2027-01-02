@@ -1,0 +1,19 @@
+\begin{sidewaystable}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Post-hoc, unseen: condition-wise gaps of v4-NoRec (NR) against v4 Full (F) and Soft+Gate+Het (S).}\label{tab:table9}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Condition & $\Delta$RMSE NR$-$F & $\Delta$ifo003 NR$-$F & Rec. steps & $\Delta$rej. NR$-$F & $\Delta$RMSE NR$-$S & $\Delta$leak NR$-$S & $\Delta|$PR3$-1|$ NR$-$S \\
+\midrule
+camera\_blackout & +0.094 & +0.147 & 225.2 & +129.5 & +0.097 & +0.164 & -0.283 \\
+depth\_fog & +0.079 & +0.074 & 84.0 & +49.6 & +0.109 & +0.111 & -1.031 \\
+intermittent\_fog & +0.046 & +0.105 & 178.4 & +38.4 & +0.080 & +0.213 & -0.477 \\
+mild\_fog\_lowlight & -0.080 & -0.169 & 271.4 & +74.8 & -0.021 & +0.128 & -0.417 \\
+motion\_blur & +0.078 & +0.079 & 218.0 & +63.8 & +0.048 & +0.094 & -0.108 \\
+severe\_fog & -0.003 & -0.016 & 15.5 & +3.0 & +0.002 & +0.062 & -0.903 \\
+severe\_fog+uwb\_nlos10 & -0.011 & -0.025 & 15.5 & +7.4 & +0.004 & +0.115 & -0.855 \\
+severe\_fog+uwb\_nlos\_burst & -0.007 & -0.024 & 15.5 & +4.9 & -0.005 & +0.043 & -0.974 \\
+two\_agent\_fog & +0.013 & +0.020 & 10.2 & +30.6 & -0.133 & +0.018 & -2.273 \\
+\bottomrule
+\end{tabular}
+\end{sidewaystable}

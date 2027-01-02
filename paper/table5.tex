@@ -1,0 +1,31 @@
+\begin{table}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Development cohort, mean over 72 fault runs per method (21 distinct variants; descriptive only). v4-NoRec is v4 Full without the recovery window.}\label{tab:table5}
+\begin{tabular}{lrrrr}
+\toprule
+Method & RMSE (m) & SD (m) & $|\mathrm{PR3}-1|$ & Leakage (m) \\
+\midrule
+Independent VO & 1.637 & 0.638 & 0.338 & 0.000 \\
+Safe-Sel v4 (Full) & 1.431 & 0.674 & 1.277 & 0.489 \\
+v4 - Cross-Cov Sever & 1.436 & 0.676 & 1.271 & 0.506 \\
+v4 - Directional Update & 1.435 & 0.627 & 1.306 & 0.547 \\
+v4 - Asym Gate (sym Chi2) & 1.449 & 0.663 & 1.242 & 0.557 \\
+v4 - Asym Gate (sym 4sig) & 1.516 & 0.699 & 1.490 & 0.571 \\
+v4 - Mild-Deg Regime & 1.495 & 0.669 & 1.498 & 0.542 \\
+v4 - Observability Switch & 1.429 & 0.671 & 1.523 & 0.474 \\
+v4 - Het UWB Noise & 1.438 & 0.680 & 1.277 & 0.488 \\
+Equal-Weight UWB & 1.619 & 0.617 & 0.241 & 0.689 \\
+Equal-Weight +AsymGate & 1.572 & 0.600 & 0.276 & 0.555 \\
+Equal+Chi2-NIS (NoVis) & 1.625 & 0.644 & 0.283 & 0.537 \\
+Equal+AsymGate (NoVis) & 1.572 & 0.599 & 0.275 & 0.561 \\
+Cauchy M-Est (NoVis) & 1.622 & 0.595 & 0.235 & 0.776 \\
+Cauchy M-Est +AsymGate & 1.572 & 0.601 & 0.280 & 0.532 \\
+Split-CI (NoVis) & 1.757 & 0.678 & 0.280 & 1.047 \\
+Split-CI +AsymGate & 1.754 & 0.662 & 0.276 & 1.040 \\
+Soft-Weighted (Vis) & 1.447 & 0.672 & 2.530 & 0.533 \\
+Soft-Weighted +AsymGate & 1.418 & 0.656 & 2.278 & 0.421 \\
+v4-NoRec & 1.404 & 0.675 & 1.233 & 0.435 \\
+Soft-Weighted +AsymGate +Het & 1.411 & 0.657 & 2.273 & 0.427 \\
+\bottomrule
+\end{tabular}
+\end{table}

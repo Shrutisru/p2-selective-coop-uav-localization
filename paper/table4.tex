@@ -1,0 +1,33 @@
+\begin{sidewaystable}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Development cohort ($n=8$, not confirmatory): P = primary, S = secondary, A = exploratory ablations, AD1 = uncounted diagnostic, PH = post-hoc v4-NoRec contrasts (no Holm). $\Delta$ = left $-$ right.}\label{tab:table4}
+\begin{tabular}{lllrrrrrr}
+\toprule
+ID & Left & Right (comparator or ablation) & Metric & $\Delta$ & 95\% CI & W/L & $p_{\mathrm{exact}}$ & $p_{\mathrm{Holm}}$ \\
+\midrule
+P1 & v4 Full & Soft+Gate+Het & RMSE (m) & +0.020 & [-0.034, +0.066] & 1/7 & 0.1484 & 0.148 \\
+P2 & v4 Full & Chi2+Gate & RMSE (m) & -0.140 & [-0.254, -0.027] & 6/2 & 0.0547 & 0.109 \\
+P3 & v4 Full & Indep. VO & RMSE (m) & -0.206 & [-0.310, -0.104] & 8/0 & 0.0078 & 0.023 \\
+\midrule
+S1 & v4 Full & Soft+Gate+Het & $|\mathrm{PR3}-1|$ & -0.996 & [-1.428, -0.648] & 8/0 & 0.0078 & 0.016 \\
+S2 & v4 Full & Soft+Gate+Het & Leakage (m) & +0.062 & [+0.034, +0.090] & 1/7 & 0.0156 & 0.016 \\
+\midrule
+A1 & v4 Full & No cross-cov. severing & RMSE (m) & -0.005 & [-0.022, +0.007] & 5/3 & 0.6406 & 1.000 \\
+A2 & v4 Full & No directional update & RMSE (m) & -0.004 & [-0.058, +0.037] & 2/6 & 0.4609 & 1.000 \\
+A3 & v4 Full & Symmetric $\chi^2$ gate & RMSE (m) & -0.018 & [-0.063, +0.041] & 6/2 & 0.3828 & 1.000 \\
+A4 & v4 Full & No recovery window & RMSE (m) & +0.027 & [-0.009, +0.067] & 3/5 & 0.4609 & 1.000 \\
+A5 & v4 Full & No mild-degradation regime & RMSE (m) & -0.064 & [-0.096, -0.038] & 8/0 & 0.0078 & 0.055 \\
+A6 & v4 Full & No observability switch & RMSE (m) & +0.002 & [-0.048, +0.043] & 3/5 & 0.6406 & 1.000 \\
+A7 & v4 Full & No heterosc. UWB noise & RMSE (m) & -0.007 & [-0.015, -0.001] & 7/1 & 0.1094 & 0.656 \\
+\midrule
+AD1 & v4 Full & Symmetric $4\sigma$ gate & RMSE (m) & -0.085 & [-0.136, -0.040] & 8/0 & 0.0078 & -- \\
+\midrule
+PH1 & v4-NoRec & v4 Full & RMSE (m) & -0.027 & [-0.067, +0.009] & 5/3 & 0.4609 & -- \\
+PH2 & v4-NoRec & Soft+Gate+Het & RMSE (m) & -0.007 & [-0.074, +0.046] & 2/6 & 0.7422 & -- \\
+PH3 & v4-NoRec & Chi2+Gate & RMSE (m) & -0.168 & [-0.283, -0.046] & 7/1 & 0.0547 & -- \\
+PH4 & v4-NoRec & Indep. VO & RMSE (m) & -0.233 & [-0.330, -0.129] & 8/0 & 0.0078 & -- \\
+PH5 & v4-NoRec & Soft+Gate+Het & $|\mathrm{PR3}-1|$ & -1.040 & [-1.484, -0.684] & 8/0 & 0.0078 & -- \\
+PH6 & v4-NoRec & Soft+Gate+Het & Leakage (m) & +0.008 & [-0.045, +0.059] & 4/4 & 0.7422 & -- \\
+\bottomrule
+\end{tabular}
+\end{sidewaystable}

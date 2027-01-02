@@ -1,0 +1,648 @@
+%====================================================================
+% Springer Nature LaTeX Template (sn-jnl.cls) - Cleaned Full main.tex
+%====================================================================
+% Note: Embedded thebibliography is used below so this compiles directly
+% in Overleaf with zero missing .bib dependencies.
+% Keep sn-jnl.cls in the same Overleaf folder as main.tex.
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+
+%%%% Standard Packages
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+\usepackage[title]{appendix}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{manyfoot}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{array}
+\usepackage{url}
+\usepackage[section]{placeins}
+
+%%%% Minor line-breaking guard for long \texttt identifiers
+\emergencystretch=1.5em
+
+%%%% Theorem styles (Springer Nature standard)
+\theoremstyle{thmstyleone}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+
+\theoremstyle{thmstylethree}
+\newtheorem{remark}{Remark}
+
+\raggedbottom
+
+% Helper macro for safe missing-file fallback during compilation.
+% Replace filenames below with the exact filenames uploaded to Overleaf.
+\newcommand{\inputtableorplaceholder}[3]{%
+  \IfFileExists{#1}{%
+    \input{#1}%
+  }{%
+    \begin{table}[htbp]
+      \centering
+      \caption{#2}
+      \label{#3}
+      \fbox{\parbox{0.92\textwidth}{\centering\small
+        Placeholder for \texttt{\detokenize{#1}} (label \texttt{\detokenize{#3}}).
+        Rename \texttt{#1} in \texttt{main.tex} to match the exact uploaded Overleaf filename
+        and ensure its internal \texttt{\textbackslash label} matches \texttt{\detokenize{#3}}.}}
+    \end{table}%
+  }%
+}
+
+\newcommand{\includegraphicsorplaceholder}[2]{%
+  \IfFileExists{#1}{%
+    \includegraphics[width=\textwidth]{#1}%
+  }{%
+    \fbox{\parbox{0.92\textwidth}{\centering\vspace{1.2em}\small
+      Placeholder for figure file \texttt{\detokenize{#1}}.\\
+      (#2)\\
+      Replace \texttt{#1} in \texttt{main.tex} with your uploaded figure filename.\vspace{1.2em}}}%
+  }%
+}
+
+\begin{document}
+
+\title[Selective Cooperative Multi-UAV Localization]{Selective Asymmetric Cooperative Localization for Multi-UAV Teams under Visual Degradation: A Preregistered Evaluation}
+
+%%=============================================================%%
+%% Authors, Emails, and Affiliation
+%%=============================================================%%
+\author*[1]{\fnm{Sumya Akter} \sur{Srutty}}\email{srutty.230615@s.pust.ac.bd}
+
+\author[1]{\fnm{Abul Barakat Md Yahiya} \sur{Abid}}
+% \email{} % Left blank for now
+
+\author[1]{\fnm{Torun} \sur{Debnath}}
+% \email{} % Left blank for now
+
+\affil[1]{\orgdiv{Department of Information and Communication Engineering}, \orgname{Pabna University of Science and Technology}, \orgaddress{\city{Pabna}, \country{Bangladesh}}}
+
+%%=============================================================%%
+%% Abstract (sn-jnl uses \abstract{Cooperative localization of UAV teams using visual odometry (VO) and ultra-wideband (UWB) ranging can spread one vehicle's visual failure to its teammates. We study OASA-EKF, a selective filter that partitions the team by per-sequence calibrated visual reliability, severs cross-covariances between reliable and unreliable agents, and gates positive UWB range errors asymmetrically. The method was developed on eight MILUV sequences and then evaluated on eight further sequences with the candidate, comparators, and tests preregistered. Visual degradation and UWB non-line-of-sight faults were injected synthetically. On the unseen cohort, the preregistered variant, without a recovery window, reduced aggregate RMSE relative to independent VO (1.735 vs.\ 1.996~m, Holm-adjusted $p=0.031$) and reduced degraded-agent path-length error relative to a soft-weighted baseline with matched gating and noise model (1.053 vs.\ 1.866, $p=0.016$). It did not improve RMSE over that baseline ($p=0.742$), and it showed higher counterfactual peer leakage (0.533 vs.\ 0.428~m, $p=0.023$). Range-only gating gave much lower path-length error than all visual-reliability methods. Covariances were strongly overconfident (95\% coverage 15--46\%). The results delimit where hard partitioning helps and where continuous down-weighting is preferable.}
+
+\keywords{Cooperative Localization, Multi-UAV Systems, Ultra-Wideband (UWB), Visual Odometry Degradation, Selective Extended Kalman Filtering, Preregistered Evaluation, Covariance Consistency}
+
+\maketitle
+
+%%=============================================================%%
+\section{Introduction}\label{sec:intro}
+%%=============================================================%%
+Autonomous multi-UAV teams operating in GPS-denied indoor and cluttered environments commonly fuse onboard visual odometry (VO) with inter-robot ultra-wideband (UWB) ranging to arrest cumulative drift~\cite{ref1,ref2}. In nominal visibility, symmetric cooperative Extended Kalman Filters (EKFs) improve fleet accuracy by sharing geometric constraints across teammates. However, real deployments frequently expose individual UAVs to asymmetric visual faults such as localized fog, low-light degradation, motion blur, or temporary camera blackout while healthy peers retain crisp visual tracking. Under these asymmetric faults, symmetric cooperative fusion suffers from fault contagion: corrupted VO increments enter the joint state and pull healthy teammates off course through shared range residuals and non-zero cross-covariances.
+
+Conventional range-only defenses mitigate isolated measurement outliers but cannot observe which endpoint caused a persistent innovation discrepancy. Chi-square normalized innovation squared ($\chi^2$-NIS) gating~\cite{ref3,ref4} and Cauchy M-estimation~\cite{ref5,ref6} either accept slowly growing VO drift or reject informative ranges symmetrically, leaking substantial error into clean peers ($0.5368$--$0.7763~\mathrm{m}$ counterfactual isolation leakage on our development benchmark). Split Covariance Intersection (Split-CI)~\cite{ref7,ref8} avoids overconfidence by inflating covariance bounds without tracking cross-correlations, achieving high coverage at the cost of substantially worse accuracy ($1.7571~\mathrm{m}$ mean RMSE and $1.0466~\mathrm{m}$ counterfactual isolation leakage on development data). Conversely, continuous soft-weighted visual fusion down-weights unreliable VO increments without decoupling the joint covariance, achieving competitive aggregate RMSE but showing a large degraded-agent path-length ratio ( $\mathrm{PR3} = 3.53$ without gating and $3.27$ with matched asymmetric gating and heteroscedastic UWB noise on development data).
+
+To study fault contagion with out-of-sample validation at real-time speed, we introduce OASA-EKF (Observability-Aware Selective Asymmetric EKF) and evaluate it under a strictly separated development-versus-preregistered-holdout protocol. Our main contributions are:
+\begin{enumerate}
+  \item \textbf{Selective asymmetric fusion architecture.} We combine per-sequence calibrated visual reliability scoring, explicit $\mathcal{R}_k$--$\mathcal{U}_k$ cross-covariance severing, observability-aware three-regime prediction, optional post-outage recovery-window anchor exclusion, heteroscedastic RF-aware UWB noise calibration, and physics-informed asymmetric positive-bias NLOS gating in a centralized EKF running at $0.65~\mathrm{ms/step}$.
+  \item \textbf{Implementation invariants.} Under a static reliable partition (Assumption~\ref{assump:static}), the block-decoupled updates leave reliable peers unaffected (Theorem~\ref{thm:invariance}), and the Joseph-form update~\cite{ref9} preserves positive semi-definiteness (Proposition~\ref{prop:psd}). These follow from the filter structure and do not cover dynamic partition switching.
+  \item \textbf{PSD-audited development benchmark with sequence-level inference.} Across $8$ real 3-UAV MILUV development sequences~\cite{ref10} (sparse $1.50$--$1.57~\mathrm{Hz}$ and dense $21.77$--$33.38~\mathrm{Hz}$ UWB regimes), $11$ conditions ($2$ clean $+$ $9$ asymmetric faults), and $21$ distinct evaluated variants (including matched-gate, matched-noise comparators \textsc{Soft-Weighted+AsymGate+Het} and \textsc{Equal+AsymGate (NoVis)}), we pre-commit a sequence-level analysis plan (\texttt{results/v2/STATS\_PLAN.md}) using whole-sequence bootstrap CIs ($B = 10{,}000$, seed~$7$), Holm--Bonferroni family correction, and full eigenvalue auditing ($0/1{,}056$ negative-eigenvalue runs).
+  \item \textbf{Preregistered confirmatory evaluation on $8$ unseen sequences and honest reversal analysis.} Before downloading any holdout sequence, we froze code hashes, hyperparameters, comparators, and hypotheses in \texttt{results/v2/PREREGISTRATION.md} (Git tag \texttt{prereg-task5-v1}). On the $8$ unseen MILUV sequences, we confirm aggregate RMSE improvement over Independent VO and $|\mathrm{PR3}-1|$ reduction over \textsc{Soft-Weighted+AsymGate+Het}, while transparently confirming a reversal on counterfactual peer isolation leakage favoring \textsc{Soft-Weighted+AsymGate+Het}, a null aggregate RMSE difference against \textsc{Soft-Weighted+AsymGate+Het}, and a dev-selection reversal for removing the recovery window (\texttt{v4-NoRec} vs.\ \textsc{Safe-Sel v4 (Full)}). We supply saved-CSV diagnostics explaining how dynamic partition switching, dense-UWB rejections, single-anchor observability loss, and constant-velocity overconfidence govern these outcomes.
+\end{enumerate}
+
+%%=============================================================%%
+\section{Related Work}\label{sec:related}
+%%=============================================================%%
+Cooperative multi-robot localization using peer-to-peer ranging balances communication efficiency against statistical consistency. Classical joint EKF frameworks~\cite{ref1} and modern asynchronous or visual-inertial-UWB swarm estimators~\cite{ref2,ref11,ref12} achieve strong accuracy when onboard odometry errors are well modeled, and public benchmarks such as MILUV~\cite{ref10} enable reproducible multi-UAV evaluation with real UWB and visual streams. To handle unknown inter-robot correlations without centralized bookkeeping, conservative fusion rules such as Covariance Intersection~\cite{ref13} and Split-CI~\cite{ref7,ref8} eliminate cross-covariance tracking errors at the expense of inflated uncertainty bounds and reduced localization sharpness.
+
+In parallel, robust estimation techniques including $\chi^2$-NIS / Mahalanobis innovation gating~\cite{ref3,ref4}, Huber weighting~\cite{ref14}, and redescending Cauchy or heavy-tailed M-estimators~\cite{ref5,ref6} suppress sporadic non-line-of-sight (NLOS) UWB spikes, complementing dedicated UWB calibration and NLOS identification/mitigation models~\cite{ref15,ref16}. Because range-only defenses inspect only scalar range residuals, they exhibit endpoint ambiguity during sustained single-agent VO failure. Incorporating onboard visual quality indicators audited with distribution-free conformal calibration tools~\cite{ref17,ref18,ref19} breaks this symmetry by distinguishing healthy anchors from visually degraded receivers. OASA-EKF bridges these lines of work by pairing visual-reliability partitioning with exact cross-covariance severing, heteroscedastic UWB noise calibration, observability-aware damped dynamics, and a strictly PSD $\mathcal{U}$-subsystem Joseph-form update~\cite{ref9}.
+
+%%=============================================================%%
+\section{Methodology}\label{sec:method}
+%%=============================================================%%
+
+\subsection{Problem Formulation and State Representation}\label{sec:formulation}
+Consider a team of $N$ cooperative UAVs indexed by $\mathcal{V} = \{1, \dots, N\}$ ($N = 3$ in MILUV: \texttt{ifo001}, \texttt{ifo002}, \texttt{ifo003}) operating in a common 3D world frame across a nominal calibration interval $[t_{\mathrm{start}}, t_{\mathrm{split}}]$ and a disjoint holdout interval $(t_{\mathrm{split}}, t_{\mathrm{end}}]$. Adopting a constant-velocity (CV) kinematic state model~\cite{ref3}, each agent $i \in \mathcal{V}$ maintains a 6-DoF state vector
+\begin{equation}\label{eq:state}
+  x_i = \begin{bmatrix} p_i \\ v_i \end{bmatrix} \in \mathbb{R}^6,
+\end{equation}
+where $p_i \in \mathbb{R}^3$ and $v_i \in \mathbb{R}^3$ denote position and velocity. The joint fleet state and covariance are $x = [x_1^\top, \dots, x_N^\top]^\top \in \mathbb{R}^{6N}$ and $P \in \mathbb{S}_+^{6N}$, initialized block-diagonally with position variance $0.05^2 I_3$ and velocity variance $\sigma_{v,0}^2 I_3$. Evaluation occurs on a uniform $10~\mathrm{Hz}$ grid $t_k = t_{\mathrm{split}} + k\Delta t$ ($\Delta t = 0.1~\mathrm{s}$).
+
+At each epoch, each agent provides asynchronous VO position increments $\Delta p_{\mathrm{vo},i,k}$, per-frame visual quality features (feature inlier count $n_{\mathrm{inl},i,k}$, inlier ratio $r_{\mathrm{inl},i,k}$, and transition validity indicator $v_{\mathrm{tx},i,k} \in \{0,1\}$), and pairwise inter-robot UWB ranges
+\begin{equation}\label{eq:uwb}
+  z_m = \|p_{i_m} - p_{j_m}\|_2 + \eta_m, \qquad \eta_m \sim \mathcal{N}(0, \sigma_{r,m}^2),
+\end{equation}
+recorded at timestamp $\tau_m \in (t_{k-1}, t_k]$ with $i_m \neq j_m$ (plus positive NLOS biases under obstructed conditions). Under asymmetric faults, an unknown subset of UAVs suffers severe visual degradation while UWB ranges may experience positive NLOS biases.
+
+\subsection{Per-Sequence Online Calibration}\label{sec:calibration}
+All sequence-specific parameters are fitted strictly on nominal calibration data inside $[t_{\mathrm{start}}, t_{\mathrm{split}}]$ with zero holdout access:
+
+\begin{enumerate}
+  \item \textbf{One-class visual reliability model.} Across all valid calibration frames ($v_{\mathrm{tx}} > 0$, excluding each UAV's initial frame), we pool $x_1 = \log(1 + \max(n_{\mathrm{inl}}, 0))$ and $x_2 = \operatorname{clip}(r_{\mathrm{inl}}, 0, 1)$. For each cue $j \in \{1, 2\}$, we compute the median $\mu_j = q_{50}(x_j)$ and a lower-tail robust spread based on the normalized median absolute deviation~\cite{ref20} to prevent collapse under boundary saturation:
+  % TODO: Verify exact expression in Eq. (3) against your original code (reconstructed from mangled PDF output).
+  \begin{equation}\label{eq:mad}
+    \sigma_j = \max\!\left(1.4826\,\operatorname{median}\!\left(|x_j - \mu_j|\right),\; \frac{q_{50}(x_j) - q_{05}(x_j)}{1.6449},\; \sigma_{j,\min}\right),
+  \end{equation}
+  where $q_{05}$ and $q_{50}$ denote the $5$th and $50$th percentiles, $1.6449 \approx \Phi^{-1}(0.95)$, and the minimum floors are $\sigma_{1,\min} = 0.15$ (\texttt{log\_inliers}) and $\sigma_{2,\min} = 0.05$ (\texttt{inlier\_ratio}). At each evaluation epoch $t_k$, using causal nearest-past frame projection, the one-sided standardized reliability score is
+  \begin{align}
+    z_{1,i}(t_k) &= \frac{\log(1 + \max(n_{\mathrm{inl},i}(t_k), 0)) - \mu_1}{\sigma_1}, \qquad
+    z_{2,i}(t_k) = \frac{\operatorname{clip}(r_{\mathrm{inl},i}(t_k), 0, 1) - \mu_2}{\sigma_2}, \nonumber\\
+    z_{\mathrm{comb},i}(t_k) &= \frac{1}{2}\!\left(\min(z_{1,i}(t_k), 0) + \min(z_{2,i}(t_k), 0)\right). \label{eq:zcomb}
+  \end{align}
+  Clamping each cue above at zero prevents abundant texture in one metric from masking a severe drop in the other. Visual reliability cues are projected causally (nearest past frame). VO positions, however, are linearly interpolated onto the $10~\mathrm{Hz}$ grid, which uses the next VO sample and is therefore not strictly causal. The instantaneous reliability probability is
+  \begin{equation}\label{eq:praw}
+    p_{\mathrm{raw},i}(t_k) = \mathcal{H}[v_{\mathrm{tx},i}(t_k) > 0] \cdot \psi\!\left(\operatorname{clip}\!\left(\frac{z_{\mathrm{comb},i}(t_k) - z_{\mathrm{crit}}}{T_z}, -30, 30\right)\right),
+  \end{equation}
+  where $\psi(u) = (1 + e^{-u})^{-1}$ with default parameters $z_{\mathrm{crit}} = -4.5$ and $T_z = 0.5$. To react quickly to fault onset while avoiding premature recovery, $p_{\mathrm{raw},i}$ passes through an asymmetric exponential moving average (EMA):
+  \begin{equation}\label{eq:pema}
+    p_{\mathrm{ema},i}(t_k) = (1 - \lambda_k)p_{\mathrm{ema},i}(t_{k-1}) + \lambda_k p_{\mathrm{raw},i}(t_k), \quad
+    \lambda_k = \begin{cases}
+      0.60, & p_{\mathrm{raw},i}(t_k) < p_{\mathrm{ema},i}(t_{k-1}),\\
+      0.25, & p_{\mathrm{raw},i}(t_k) \ge p_{\mathrm{ema},i}(t_{k-1}).
+    \end{cases}
+  \end{equation}
+  At $k = 0$, $p_{\mathrm{ema},i}(t_0) = p_{\mathrm{raw},i}(t_0)$ if $t_0$ precedes or matches the first visual timestamp (within $10^{-6}~\mathrm{s}$); otherwise the recursion initializes from $p_{\mathrm{ema},i}(t_{-1}) = 1.0$. A debounced hysteresis flag $\mathrm{rel}_i(t_k) \in \{0,1\}$ (initialized to $1$) switches $1 \rightarrow 0$ after $K_{\mathrm{conf}} = 2$ consecutive epochs with $p_{\mathrm{ema},i}(t_k) < \tau_{\mathrm{off}} = 0.35$ and recovers $0 \rightarrow 1$ when $p_{\mathrm{ema},i}(t_k) \ge \tau_{\mathrm{on}} = 0.70$. For anomaly-detection auditing (Section~\ref{sec:legacy_audits}), split-conformal $p$-values~\cite{ref17,ref18,ref19} are computed from calibration nonconformity scores $s_{\mathrm{cal},l} = -z_{\mathrm{comb},l}$ ($l = 1, \dots, n_{\mathrm{cal}}$) as
+  % TODO: Verify >= vs > inequality in Eq. (7) against your original code (reconstructed from mangled PDF output).
+  \begin{equation}\label{eq:pconf}
+    p_{\mathrm{conf},i}(t_k) = \frac{1 + \sum_{l=1}^{n_{\mathrm{cal}}} \mathbb{I}\!\left[s_{\mathrm{cal},l} \ge -z_{\mathrm{comb},i}(t_k)\right]}{n_{\mathrm{cal}} + 1}.
+  \end{equation}
+
+  \item \textbf{Additive heteroscedastic UWB noise model.} Motivated by empirical RF-based UWB uncertainty characterization and NLOS diagnostics~\cite{ref15,ref16}, we compute body-center range errors $e_{\mathrm{body},m} = z_m - \|p_{i_m}^{\mathrm{gt}}(\tau_m) - p_{j_m}^{\mathrm{gt}}(\tau_m)\|_2$ and tag-level range errors $e_{\mathrm{tag},m}$ (using logged edge bias, or $z_m - d_{\mathrm{gt},m}$ when available, falling back to $e_{\mathrm{body},m}$) from calibration UWB edges $m = 1, \dots, M$ and linearly interpolated reference poses. Defining empirical variances $\sigma_{\mathrm{body}}^2 = \max(\frac{1}{M}\sum_m e_{\mathrm{body},m}^2, 10^{-4})$ (fallback $0.12$ if $M = 0$) and $\sigma_{\mathrm{tag}}^2 = \max(\frac{1}{M}\sum_m e_{\mathrm{tag},m}^2, 10^{-4})$, we decompose total range variance additively into a constant geometric/lever-arm term $\sigma_{\mathrm{geom}}^2 = \max(0, \sigma_{\mathrm{body}}^2 - \sigma_{\mathrm{tag}}^2)$ and an RF-dependent term driven by
+  \begin{equation}\label{eq:rffeat}
+    f_m = \begin{bmatrix} \mathrm{std}_m \\ -\min(\mathrm{fpp}_{1,m}, \mathrm{fpp}_{2,m}) \end{bmatrix} \in \mathbb{R}^2,
+  \end{equation}
+  where $\mathrm{std}_m$ is the range dispersion and $\mathrm{fpp}_{1,m}, \mathrm{fpp}_{2,m}$ are the endpoint first-path powers. On the $M'$ finite calibration pairs (reverting to constant $\hat{\sigma}_{\mathrm{rf},m}^2 = \sigma_{\mathrm{tag}}^2$ if $M' < 10$), features are standardized to $\tilde{f}_m = (f_m - \bar{f}) \oslash \max(s_f, 10^{-6}\mathbf{1})$ (element-wise division and maximum), and log-variance targets $y_m = \log(e_{\mathrm{tag},m}^2 + 10^{-4})$ are fitted via ridge regression ($\lambda_{\mathrm{ridge}} = 10.0$) followed by element-wise projection onto $\mathbb{R}_+^2$ to enforce monotonic non-decreasing uncertainty:
+  \begin{equation}\label{eq:ridge}
+    b = \frac{1}{M'}\sum_{m=1}^{M'} y_m, \qquad
+    w = \max\!\left(0,\; (\tilde{F}^\top \tilde{F} + \lambda_{\mathrm{ridge}} I_2)^{-1}\tilde{F}^\top (y - b\mathbf{1})\right),
+  \end{equation}
+  where $\tilde{F} \in \mathbb{R}^{M' \times 2}$ stacks $\tilde{f}_m^\top$. Letting $\hat{v}_{\mathrm{raw},m} = \exp(\operatorname{clip}(w^\top \tilde{f}_m + b, -12, 4))$, a mean-matching factor $\gamma = \sigma_{\mathrm{tag}}^2 / \max(\frac{1}{M'}\sum_m \hat{v}_{\mathrm{raw},m}, 10^{-9})$ aligns the mean predicted variance to $\sigma_{\mathrm{tag}}^2$. At test time (imputing non-finite features with $\bar{f}$), the per-edge heteroscedastic standard deviation $\sigma_{r,m}$ (denoted \texttt{sig\_het\_cur} in code) is
+  \begin{equation}\label{eq:sighet}
+    \hat{\sigma}_{\mathrm{rf},m}^2 = \operatorname{clip}\!\left(\gamma \exp(\operatorname{clip}(w^\top \tilde{f}_m + b, -12, 4)),\; 0.25\sigma_{\mathrm{tag}}^2,\; 4.0\sigma_{\mathrm{tag}}^2\right), \quad
+    \sigma_{r,m} = \sqrt{\sigma_{\mathrm{geom}}^2 + \hat{\sigma}_{\mathrm{rf},m}^2},
+  \end{equation}
+  subsequently floored at $0.05~\mathrm{m}$ during EKF updates.
+
+  \item \textbf{Baseline VO and kinematic calibration.} UWB and VO noise calibration uses motion-capture ground truth, so the method requires a referenced calibration interval. Nominal VO uncertainty $\sigma_{\mathrm{vo}}$ is set to $\max(\operatorname{median}\sigma_{\mathrm{step},i}, \operatorname{median}\sigma_{\mathrm{drift},i}, 0.0080)~\mathrm{m}$, where $\sigma_{\mathrm{step},i}$ is the RMS increment error and $\sigma_{\mathrm{drift},i} = \mathrm{RMSE}_i \sqrt{\Delta t / (t_{\mathrm{split}} - t_{\mathrm{start}})}$. For CV modeling, positions on $[t_{\mathrm{start}}, t_{\mathrm{split}})$ are resampled at $10~\mathrm{Hz}$ and finite-differenced to obtain pooled velocity and acceleration samples, yielding the lag-1 per-axis velocity autocorrelation $\alpha_{\mathrm{vel}}$ (clipped to $[0.85, 0.98]$), pooled per-axis acceleration standard deviation $\sigma_a$, and initial velocity spread $\sigma_{v,0} = \max(v_{\mathrm{rms}}, 0.25)~\mathrm{m/s}$.
+\end{enumerate}
+
+\subsection{Dynamic Reliability Partition and Three-Regime Prediction}\label{sec:prediction}
+At each epoch $t_k$, an agent is marked instantaneously reliable if $e_{i,k} = (\mathrm{rel}_i(t_k) = 1) \wedge (p_{\mathrm{raw},i}(t_k) \ge 0.15)$. In \textsc{Safe-Sel v4 (Full)}, once an outage lasts at least $0.5~\mathrm{s}$, the agent enters a $2.0~\mathrm{s}$ post-recovery window ($\mathrm{rec}_{i,k} = 1$) during which it propagates with relaxed VO noise ($\sigma_{\mathrm{vo}}^{\mathrm{rec}} = 0.06~\mathrm{m}$) and is excluded from acting as a UWB anchor. The reliable anchor set $\mathcal{R}_k$ and unreliable/relocking set $\mathcal{U}_k$ are
+\begin{equation}\label{eq:partition}
+  \mathcal{R}_k = \{i \in \mathcal{V} : e_{i,k} = 1 \wedge \mathrm{rec}_{i,k} = 0\}, \qquad
+  \mathcal{U}_k = \mathcal{V} \setminus \mathcal{R}_k.
+\end{equation}
+The post-hoc ablated variant \texttt{v4-NoRec} disables this recovery window ($\mathrm{rec}_{i,k} \equiv 0$ identically), allowing agents to re-enter $\mathcal{R}_k$ immediately upon $e_{i,k} = 1$. After permuting coordinates into $[x_{\mathcal{R}_k}^\top, x_{\mathcal{U}_k}^\top]^\top$, OASA-EKF explicitly enforces
+\begin{equation}\label{eq:sever}
+  P_{\mathcal{R}_k, \mathcal{U}_k} \leftarrow 0, \qquad P_{\mathcal{U}_k, \mathcal{R}_k} \leftarrow 0
+\end{equation}
+after both prediction and measurement updates.
+
+During state prediction, each agent evolves independently with block-diagonal $F_k = \operatorname{blkdiag}(F_{1,k}, \dots, F_{N,k})$ and $Q_k = \operatorname{blkdiag}(Q_{1,k}, \dots, Q_{N,k})$, letting $G_{\mathrm{cv}} = [\frac{1}{2}\Delta t^2 I_3;\; \Delta t I_3]$:
+\begin{itemize}
+  \item \textbf{Regime~1 (Clean / Recovering, $e_{i,k} = 1$).} Position propagates by $\Delta p_{\mathrm{vo},i,k}$ with process noise $\sigma_{\mathrm{vo}}^2 I_3$ (or $0.06^2 I_3$ during recovery). When $p_{\mathrm{raw},i}(t_k) \ge 0.70$, a velocity EMA $\bar{v}_i$ updates from clipped VO velocity ($\pm 2.5~\mathrm{m/s}$, gain~$0.35$).
+  \item \textbf{Regime~2 (Mild Degradation, $e_{i,k} = 0$ with $v_{\mathrm{tx},i,k} = 1$ and $n_{\mathrm{inl}} \ge 35$).} Clipped VO increments ($\|\Delta p\|_2 \le 0.25~\mathrm{m}$) are retained with bounded covariance inflation $\sigma_{\mathrm{vo}}^{\mathrm{mild}} = \min(\sigma_{\mathrm{vo}} / \sqrt{p_{\mathrm{eff}}}, \sigma_{\mathrm{cap}})$, where $p_{\mathrm{eff}} = \operatorname{clip}(p_{\mathrm{ema},i}, 0.10, 1.0)$.
+  \item \textbf{Regime~3 (Severe Outage, $e_{i,k} = 0$ otherwise).} Velocity is re-initialized to $\bar{v}_i$ on outage entry with variance $\sigma_{v,0}^2 I_3$. We test observability via $n_{\mathrm{anc}} = |\mathcal{R}_k|$ and elapsed time $\Delta\tau_i$ since the last accepted anchor-backed UWB range:
+  \begin{enumerate}
+    \item[3a.] \emph{Observable ($n_{\mathrm{anc}} \ge 2$ and $\Delta\tau_i \le 1.5~\mathrm{s}$):} damped CV propagation
+    \begin{align}
+      F_{\mathrm{obs}} &= \begin{bmatrix} I_3 & \alpha_{\mathrm{obs}}\Delta t I_3 \\ 0_3 & \alpha_{\mathrm{obs}} I_3 \end{bmatrix}, \label{eq:fobs}\\
+      Q_{\mathrm{obs}} &= \sigma_a^2 G_{\mathrm{cv}} G_{\mathrm{cv}}^\top + \operatorname{blkdiag}(q_{\mathrm{obs}}^2 I_3, 0_3). \label{eq:qobs}
+    \end{align}
+    \item[3b.] \emph{Under-constrained ($n_{\mathrm{anc}} \le 1$ or $\Delta\tau_i > 1.5~\mathrm{s}$):} conservative damped propagation
+    \begin{align}
+      F_{\mathrm{unobs}} &= \begin{bmatrix} I_3 & 0.65\Delta t I_3 \\ 0_3 & 0.65 I_3 \end{bmatrix}, \label{eq:funobs}\\
+      Q_{\mathrm{unobs}} &= 0.20^2 G_{\mathrm{cv}} G_{\mathrm{cv}}^\top + \operatorname{blkdiag}(q_{\mathrm{unobs}}^2 I_3, 0_3), \label{eq:qunobs}
+    \end{align}
+    retaining small valid VO steps when $v_{\mathrm{tx},i,k} = 1$ and $\|\Delta p_{\mathrm{vo},i,k}\|_2 < 0.18~\mathrm{m}$.
+  \end{enumerate}
+\end{itemize}
+
+\subsection{Asymmetric UWB Updates and Fast Exact Joseph Form}\label{sec:update}
+For each UWB measurement $z_m \in (0.05, 50)~\mathrm{m}$ between agents $i$ and $j$ with predicted range $\hat{d}_{ij} = \|\hat{p}_i - \hat{p}_j\|_2 \ge 0.05~\mathrm{m}$, unit vector $u = (\hat{p}_i - \hat{p}_j)/\hat{d}_{ij}$, innovation $y_m = z_m - \hat{d}_{ij}$, and heteroscedastic variance $\sigma_{r,m}^2$, OASA-EKF processes edges strictly by endpoint class:
+\begin{itemize}
+  \item \textbf{Case~1 ($\mathcal{R}_k \leftrightarrow \mathcal{R}_k$) and Case~4 ($\mathcal{U}_k \leftrightarrow \mathcal{U}_k$).} Same-class pairs execute a symmetric scalar range update with Jacobian $H$ supported on $p_i$ ($+u^\top$) and $p_j$ ($-u^\top$). We compute signed normalized innovation $\nu_m = y_m / \sqrt{\max(HPH^\top + \sigma_{r,m}^2, \epsilon)}$ ($\epsilon = 10^{-12}$), reject edges outside $[g_-, g_+]$ ($g_- = -4.0$, $g_+ = 2.6$ to selectively block positive NLOS biases), apply Huber-style inflation $w_{\mathrm{infl}} = \max(1.0, |\nu_m|/1.345)$~\cite{ref14}, and update via the exact rank-1 Joseph identity~\cite{ref9} with $R_{\mathrm{eff}} = w_{\mathrm{infl}} \sigma_{r,m}^2$.
+  \item \textbf{Case~2 ($\mathcal{U}_k \rightarrow \mathcal{R}_k$ suppression).} No measurement involving an agent in $\mathcal{U}_k$ ever modifies $\hat{x}_{\mathcal{R}_k}$ or $P_{\mathcal{R}_k, \mathcal{R}_k}$.
+  \item \textbf{Case~3 ($\mathcal{R}_k \rightarrow \mathcal{U}_k$ directional $\mathcal{U}$-subsystem update).} For anchor $a \in \mathcal{R}_k$ and target $t \in \mathcal{U}_k$ with unit vector $u_t = (\hat{p}_t - \hat{p}_a)/\hat{d}_{at}$, anchor position variance is folded into scalar measurement noise without writing to $\mathcal{R}_k$:
+  \begin{equation}\label{eq:rvar}
+    r_{\mathrm{var}} = \sigma_{r,m}^2 + u_t^\top P_{a,a}^{(pp)} u_t.
+  \end{equation}
+  Let $H_{\mathcal{U}} \in \mathbb{R}^{1 \times 6|\mathcal{U}_k|}$ place $u_t^\top$ in target $t$'s position coordinates within $\mathcal{I}_{\mathcal{U}_k}$ and zeros elsewhere. Computing
+  \begin{equation}\label{eq:cu_hu}
+    c_{\mathcal{U}} = P_{\mathcal{U}_k, \mathcal{U}_k} H_{\mathcal{U}}^\top = P_{\mathcal{U}_k, p_t} u_t, \qquad h_{\mathcal{U}} = H_{\mathcal{U}} c_{\mathcal{U}},
+  \end{equation}
+  we form $\nu_m = y_m / \sqrt{\max(h_{\mathcal{U}} + r_{\mathrm{var}}, \epsilon)}$, reject if $\nu_m \notin [g_-, g_+]$, set $w_{\mathrm{infl}} = \max(1.0, |\nu_m|/1.345)$, $R_{\mathrm{eff}} = w_{\mathrm{infl}} r_{\mathrm{var}}$, $S_{\mathrm{eff}} = \max(h_{\mathcal{U}} + R_{\mathrm{eff}}, \epsilon)$, and $k_{\mathcal{U}} = c_{\mathcal{U}} / S_{\mathrm{eff}}$, and update the entire $\mathcal{U}_k$ subsystem:
+  \begin{align}
+    \hat{x}_{\mathcal{U}_k} &\leftarrow \hat{x}_{\mathcal{U}_k} + k_{\mathcal{U}} y_m, \label{eq:xupdate}\\
+    P_{\mathcal{U}_k, \mathcal{U}_k} &\leftarrow P_{\mathcal{U}_k, \mathcal{U}_k} - k_{\mathcal{U}} c_{\mathcal{U}}^\top - c_{\mathcal{U}} k_{\mathcal{U}}^\top + S_{\mathrm{eff}} k_{\mathcal{U}} k_{\mathcal{U}}^\top, \label{eq:pupdate}
+  \end{align}
+  followed by symmetrization $P_{\mathcal{U}_k, \mathcal{U}_k} \leftarrow \frac{1}{2}(P_{\mathcal{U}_k, \mathcal{U}_k} + P_{\mathcal{U}_k, \mathcal{U}_k}^\top)$. When $|\mathcal{U}_k| = 1$, \eqref{eq:xupdate}--\eqref{eq:pupdate} reduce identically to a $6 \times 6$ single-target update; when $|\mathcal{U}_k| \ge 2$, updating all cross-blocks preserves strict positive definiteness (Proposition~\ref{prop:psd}).
+\end{itemize}
+
+\begin{remark}[Hyperparameter defaults]\label{rem:hparams}
+All frozen benchmark and preregistered confirmatory runs use fixed conservative defaults without test-set tuning: $\alpha_{\mathrm{obs}} = 0.40$, $q_{\mathrm{obs}} = 0.12~\mathrm{m}$, $q_{\mathrm{unobs}} = 0.030~\mathrm{m}$, $\sigma_{\mathrm{cap}} = 0.030~\mathrm{m}$, $g_+ = 2.6$, $g_- = -4.0$, and Huber divisor $1.345$. Because $\sigma_{\mathrm{vo}} = 0.008~\mathrm{m}$ and $p_{\mathrm{eff}} \ge 0.10$ imply $\sigma_{\mathrm{vo}}/\sqrt{p_{\mathrm{eff}}} \le 0.0253~\mathrm{m}$, RMSE is invariant for all $\sigma_{\mathrm{cap}} \ge 0.030~\mathrm{m}$.
+\end{remark}
+
+\begin{algorithm}[htbp]
+\caption{One Epoch of OASA-EKF (epoch $t_k$, branch \texttt{q1-v2-audit})}\label{alg:oasa_ekf}
+\begin{algorithmic}[1]
+\Require Prior $(\hat{x}, P)$, VO increments, visual reliability outputs, UWB edges in $(t_{k-1}, t_k]$.
+\State Partition $\mathcal{R}_k$ and $\mathcal{U}_k$ via~\eqref{eq:partition} (\texttt{v4-NoRec}: $\mathrm{rec}_{i,k} \equiv 0$).
+\State Sever $P_{\mathcal{R}_k, \mathcal{U}_k} \leftarrow 0$ and $P_{\mathcal{U}_k, \mathcal{R}_k} \leftarrow 0$.
+\State Execute decoupled three-regime prediction with block-diagonal $F_k, Q_k$ via~\eqref{eq:fobs}--\eqref{eq:qunobs}.
+\State Re-enforce $P_{\mathcal{R}_k, \mathcal{U}_k} \leftarrow 0$ and $P_{\mathcal{U}_k, \mathcal{R}_k} \leftarrow 0$.
+\For{each valid UWB measurement $(i, j, z_m, \sigma_{r,m})$}
+  \If{$i \in \mathcal{R}_k$ and $j \in \mathcal{R}_k$}
+    \State Symmetric range update strictly on $\mathcal{I}_{\mathcal{R}_k}$ ($[g_-, g_+]$ gate, Huber $w_{\mathrm{infl}}$).
+  \ElsIf{$i \in \mathcal{U}_k$ and $j \in \mathcal{U}_k$}
+    \State Symmetric range update strictly on $\mathcal{I}_{\mathcal{U}_k}$ (when $\mathcal{U}_k \leftrightarrow \mathcal{U}_k$ coupling is enabled).
+  \Else \Comment{Anchor $a \in \mathcal{R}_k$, target $t \in \mathcal{U}_k$; $\mathcal{U}_k \rightarrow \mathcal{R}_k$ suppressed}
+    \State Compute $u_t$, $r_{\mathrm{var}}$ via~\eqref{eq:rvar}, $c_{\mathcal{U}}, h_{\mathcal{U}}$ via~\eqref{eq:cu_hu}, and $\nu_m$.
+    \If{$\nu_m \in [g_-, g_+]$}
+      \State Update $(\hat{x}_{\mathcal{U}_k}, P_{\mathcal{U}_k, \mathcal{U}_k})$ via~\eqref{eq:xupdate}--\eqref{eq:pupdate} and symmetrize.
+    \EndIf
+  \EndIf
+\EndFor
+\State \textbf{return} $(\hat{x}, P)$ after enforcing PSD safeguard and~\eqref{eq:sever}.
+\end{algorithmic}
+\end{algorithm}
+
+%%=============================================================%%
+\section{Implementation Invariants}\label{sec:theory}
+%%=============================================================%%
+
+\begin{assumption}[Static Partition and Decoupled Initialization]\label{assump:static}
+Over a discrete window $k \in \{k_0, k_0+1, \dots, k_1\}$, the partition is invariant: $\mathcal{R}_k \equiv \mathcal{R}$ and $\mathcal{U}_k \equiv \mathcal{U} = \mathcal{V} \setminus \mathcal{R}$ with $\mathcal{R} \neq \emptyset$. At $k_0$, $P_{\mathcal{R},\mathcal{U}}^{(k_0|k_0)} = 0$ and the marginal belief $(\hat{x}_{\mathcal{R}}^{(k_0|k_0)}, P_{\mathcal{R},\mathcal{R}}^{(k_0|k_0)})$ equals that of a reference filter $\mathcal{F}_{\mathcal{R}}$ operating solely on $\mathcal{R}$ (satisfied automatically at $k_0 = 0$ under block-diagonal initialization).
+\end{assumption}
+
+\begin{theorem}[Exact Zero-Leakage Clean-Peer Invariance]\label{thm:invariance}
+Under Assumption~\ref{assump:static}, let $(\hat{x}^{(k|k)}, P^{(k|k)})$ be produced by Algorithm~\ref{alg:oasa_ekf} on $\mathcal{V}$ with arbitrary perturbations applied to: (i) VO increments and visual scores (within fixed $\mathcal{U}$) of agents in $\mathcal{U}$, (ii) ranges $z_m$ on all $\mathcal{R} \leftrightarrow \mathcal{U}$ and $\mathcal{U} \leftrightarrow \mathcal{U}$ edges, and (iii) noise scales $\sigma_{r,m}$ on all edges incident to $\mathcal{U}$. Let $(\hat{x}_{\mathcal{R}}^{\mathrm{ref}(k|k)}, P_{\mathcal{R},\mathcal{R}}^{\mathrm{ref}(k|k)})$ be the belief of $\mathcal{F}_{\mathcal{R}}$ processing only agents in $\mathcal{R}$ and identically ordered $\mathcal{R} \leftrightarrow \mathcal{R}$ edges. Then, for every $k \in \{k_0, \dots, k_1\}$,
+\begin{equation}\label{eq:invariance}
+  P_{\mathcal{R},\mathcal{U}}^{(k|k)} = 0, \qquad
+  \hat{x}_{\mathcal{R}}^{(k|k)} = \hat{x}_{\mathcal{R}}^{\mathrm{ref}(k|k)}, \qquad
+  P_{\mathcal{R},\mathcal{R}}^{(k|k)} = P_{\mathcal{R},\mathcal{R}}^{\mathrm{ref}(k|k)}.
+\end{equation}
+In particular, every reliable peer $i \in \mathcal{R}$ satisfies $\|\hat{p}_i^{(k|k)} - \hat{p}_i^{\mathrm{ref}(k|k)}\|_2 = 0$, and when $|\mathcal{R}| = 1$, the sole reliable anchor matches Independent VO identically even while $\mathcal{R} \rightarrow \mathcal{U}$ and $\mathcal{U} \leftrightarrow \mathcal{U}$ updates remain active.
+\end{theorem}
+
+\begin{proof}
+We proceed by induction on $k \in \{k_0, \dots, k_1\}$, permuting coordinates as $x = [x_{\mathcal{R}}^\top, x_{\mathcal{U}}^\top]^\top$. The base case $k = k_0$ holds by Assumption~\ref{assump:static}. Assume~\eqref{eq:invariance} holds at epoch $k-1$.
+
+\emph{Step~1 (Prediction).} Line~2 preserves $P_{\mathcal{R},\mathcal{U}} = 0$ without modifying $\mathcal{R}$. In Line~3, each agent evolves using only local variables, giving block-diagonal $F_k = \operatorname{blkdiag}(F_{\mathcal{R},k}, F_{\mathcal{U},k})$ and $Q_k = \operatorname{blkdiag}(Q_{\mathcal{R},k}, Q_{\mathcal{U},k})$. Thus $\hat{x}_{\mathcal{R}}^{(k|k-1)} = \hat{x}_{\mathcal{R}}^{\mathrm{ref}(k|k-1)}$, and
+\begin{align*}
+  P^{(k|k-1)} &= \operatorname{blkdiag}(F_{\mathcal{R},k}, F_{\mathcal{U},k})
+  \operatorname{blkdiag}\!\left(P_{\mathcal{R},\mathcal{R}}^{(k-1|k-1)}, P_{\mathcal{U},\mathcal{U}}^{(k-1|k-1)}\right)
+  \operatorname{blkdiag}(F_{\mathcal{R},k}^\top, F_{\mathcal{U},k}^\top) \\
+  &\quad + \operatorname{blkdiag}(Q_{\mathcal{R},k}, Q_{\mathcal{U},k})
+  = \operatorname{blkdiag}\!\left(P_{\mathcal{R},\mathcal{R}}^{\mathrm{ref}(k|k-1)}, P_{\mathcal{U},\mathcal{U}}^{(k|k-1)}\right),
+\end{align*}
+preserving~\eqref{eq:invariance}.
+
+\emph{Step~2 (Sequential UWB updates and PSD safeguard).} Assume~\eqref{eq:invariance} holds before edge $m$ (with superscripts $-$ and $+$ denoting pre- and post-update values):
+\begin{itemize}
+  \item \emph{$\mathcal{R} \leftrightarrow \mathcal{R}$ edge:} $H = [H_{\mathcal{R}}, 0]$. With $P_{\mathcal{R},\mathcal{U}}^- = 0$, $P^- H^\top = [(P_{\mathcal{R},\mathcal{R}}^- H_{\mathcal{R}}^\top)^\top, 0^\top]^\top$, so $y_m$, $\nu_m$, the $[g_-, g_+]$ gate decision, Huber factor $w_{\mathrm{infl}}$, $S = H_{\mathcal{R}} P_{\mathcal{R},\mathcal{R}}^- H_{\mathcal{R}}^\top + w_{\mathrm{infl}} \sigma_{r,m}^2$, and $K = [K_{\mathcal{R}}^\top, 0^\top]^\top$ depend solely on $\mathcal{R}$. Thus $\mathcal{R}$ executes the identical update of $\mathcal{F}_{\mathcal{R}}$ and $P_{\mathcal{R},\mathcal{U}}^+ = 0$.
+  \item \emph{$\mathcal{U} \leftrightarrow \mathcal{U}$ edge:} $H = [0, H_{\mathcal{U}}]$. By $P_{\mathcal{R},\mathcal{U}}^- = 0$, $K = [0^\top, K_{\mathcal{U}}^\top]^\top$, so $I - KH$ is block-diagonal with $I_{\mathcal{R}}$ on $\mathcal{R}$ and $KK^\top$ vanishes on $\mathcal{R}$, leaving $\hat{x}_{\mathcal{R}}$, $P_{\mathcal{R},\mathcal{R}}$, and $P_{\mathcal{R},\mathcal{U}} = 0$ unchanged.
+  \item \emph{$\mathcal{R} \rightarrow \mathcal{U}$ directional edge ($\mathcal{U} \rightarrow \mathcal{R}$ suppressed):} accepted edges execute~\eqref{eq:xupdate}--\eqref{eq:pupdate} strictly on $\mathcal{I}_{\mathcal{U}}$; $P_{a,a}^{(pp)}$ is read solely as a scalar into $r_{\mathrm{var}}$, and no write touches $\mathcal{R}$ or $P_{\mathcal{R},\mathcal{U}}$.
+\end{itemize}
+Because $P$ is block-diagonal across $(\mathcal{R}, \mathcal{U})$, any block-independent eigenvalue safeguard in Line~17 applies identically to $P_{\mathcal{R},\mathcal{R}}$ as in $\mathcal{F}_{\mathcal{R}}$ (and is inactive whenever $P > 0$ by Proposition~\ref{prop:psd}). Induction over all edges and epochs yields~\eqref{eq:invariance} to exact floating-point equality.
+\end{proof}
+
+\begin{proposition}[Strict PD/PSD Preservation of the $\mathcal{U}$-Subsystem Update]\label{prop:psd}
+Suppose $P_{\mathcal{U}_k, \mathcal{U}_k}^- \in \mathbb{S}_+^{6|\mathcal{U}_k|}$ and $R_{\mathrm{eff}} = w_{\mathrm{infl}} r_{\mathrm{var}} > 0$ with $S_{\mathrm{eff}} = h_{\mathcal{U}} + R_{\mathrm{eff}} \ge \epsilon$. In exact arithmetic, \eqref{eq:pupdate} equals the Joseph covariance update~\cite{ref9}
+\begin{equation}\label{eq:joseph}
+  P_{\mathcal{U}_k, \mathcal{U}_k}^+ = (I - k_{\mathcal{U}} H_{\mathcal{U}}) P_{\mathcal{U}_k, \mathcal{U}_k}^- (I - k_{\mathcal{U}} H_{\mathcal{U}})^\top + R_{\mathrm{eff}} k_{\mathcal{U}} k_{\mathcal{U}}^\top,
+\end{equation}
+runs in $\mathcal{O}(|\mathcal{U}_k|^2)$ operations, and satisfies: (a) $P_{\mathcal{U}_k, \mathcal{U}_k}^+ \succeq 0$ whenever $P_{\mathcal{U}_k, \mathcal{U}_k}^- \succeq 0$; and (b) $P_{\mathcal{U}_k, \mathcal{U}_k}^+ \succ 0$ strictly whenever $P_{\mathcal{U}_k, \mathcal{U}_k}^- \succ 0$. Combined with $P_{\mathcal{R}_k, \mathcal{U}_k} = 0$ and $P_{\mathcal{R}_k, \mathcal{R}_k} \succ 0$, the joint covariance $P^+$ remains strictly positive definite.
+\end{proposition}
+
+\begin{proof}
+Expanding the right-hand side of~\eqref{eq:joseph} using symmetry of $P_{\mathcal{U}_k, \mathcal{U}_k}^-$, $c_{\mathcal{U}} = P_{\mathcal{U}_k, \mathcal{U}_k}^- H_{\mathcal{U}}^\top$, and $S_{\mathrm{eff}} = H_{\mathcal{U}} P_{\mathcal{U}_k, \mathcal{U}_k}^- H_{\mathcal{U}}^\top + R_{\mathrm{eff}}$ yields
+\[
+  P_{\mathcal{U}_k, \mathcal{U}_k}^- - k_{\mathcal{U}} c_{\mathcal{U}}^\top - c_{\mathcal{U}} k_{\mathcal{U}}^\top + k_{\mathcal{U}} (H_{\mathcal{U}} P_{\mathcal{U}_k, \mathcal{U}_k}^- H_{\mathcal{U}}^\top + R_{\mathrm{eff}}) k_{\mathcal{U}}^\top
+  = P_{\mathcal{U}_k, \mathcal{U}_k}^- - k_{\mathcal{U}} c_{\mathcal{U}}^\top - c_{\mathcal{U}} k_{\mathcal{U}}^\top + S_{\mathrm{eff}} k_{\mathcal{U}} k_{\mathcal{U}}^\top,
+\]
+proving equivalence with~\eqref{eq:pupdate} for any $k_{\mathcal{U}}$ and any $w_{\mathrm{infl}} \ge 1$. For any $v \in \mathbb{R}^{6|\mathcal{U}_k|}$, setting $w = (I - k_{\mathcal{U}} H_{\mathcal{U}})^\top v$ gives $v^\top P_{\mathcal{U}_k, \mathcal{U}_k}^+ v = w^\top P_{\mathcal{U}_k, \mathcal{U}_k}^- w + R_{\mathrm{eff}} (k_{\mathcal{U}}^\top v)^2 \ge 0$, proving~(a). If $P_{\mathcal{U}_k, \mathcal{U}_k}^- \succ 0$ and $v^\top P_{\mathcal{U}_k, \mathcal{U}_k}^+ v = 0$, then $R_{\mathrm{eff}} > 0$ forces $k_{\mathcal{U}}^\top v = 0$, which implies $w = v$ and hence $v^\top P_{\mathcal{U}_k, \mathcal{U}_k}^- v = 0$, forcing $v = 0$; this proves~(b). Block-diagonality across $(\mathcal{R}_k, \mathcal{U}_k)$ extends strict positive definiteness to $P^+$.
+\end{proof}
+
+\begin{remark}[Dynamic partition switching and counterfactual leakage]\label{rem:switching}
+Theorem~\ref{thm:invariance} holds whenever $\mathcal{R}_k$ is static. When learned flags $\mathrm{rel}_i(t_k)$ fluctuate during fault onset or recovery, an agent that briefly cooperated in $\mathcal{R}_{k'}$ before entering $\mathcal{U}_k$ leaves historical indirect coupling in $\hat{x}_{\mathcal{R}}$, and delayed or missed detections allow transient $\mathcal{U} \rightarrow \mathcal{R}$ updates. Consequently, real visual-reliability filters exhibit non-zero counterfactual peer isolation leakage (\texttt{cf\_iso\_leak\_rmse}) even though instantaneous leakage ceases once $\mathcal{R}_k$ stabilizes. As discussed in Section~\ref{sec:confirmatory}, this dynamic gap is a plausible contributor to the confirmatory reversal between \texttt{v4-NoRec} and \textsc{Soft-Weighted+AsymGate+Het}.
+\end{remark}
+
+\begin{remark}[Pre-fix vs.\ post-fix PSD audit]\label{rem:psdaudit}
+Prior to introducing~\eqref{eq:pupdate}, updating only the target diagonal block $P_{t,t}$ violated Schur-complement consistency when $|\mathcal{U}_k| \ge 2$, producing negative pre-projection eigenvalues across six audited conditions (worst $\lambda_{\min} = -3.280 \times 10^{-2}$ on \texttt{two\_agent\_fog}). After applying~\eqref{eq:pupdate}, all $12 \times 88 = 1{,}056$ development runs yielded $0/1{,}056$ eigenvalues below $-10^{-9}$ (worst $\lambda_{\min} = 6.896 \times 10^{-4}$ for OASA-EKF, \textsc{Inlier-Ratio Only}, and \textsc{Oracle-Sel}; IEEE-754 rounding noise $-3.750 \times 10^{-17}$ for \textsc{Safe-Sel v2}).
+\end{remark}
+
+%%=============================================================%%
+\section{Experimental Setup, Cohort Separation, and Statistical Plan}\label{sec:setup}
+%%=============================================================%%
+
+\subsection{MILUV Cohorts: Development ($n = 8$) vs.\ Unseen Holdout ($n = 8$)}\label{sec:cohorts}
+We evaluate on $16$ real 3-UAV sequences from the MILUV dataset~\cite{ref10}, partitioned strictly into two disjoint cohorts (Table~\ref{tab:cohorts}):
+\begin{itemize}
+  \item \textbf{Development cohort ($n = 8$ sequences; NOT confirmatory):} Used during architecture design, ablations, UWB $\sigma$ auditing, and selection of the post-hoc \texttt{v4-NoRec} candidate. Six sequences span dense UWB regimes ($21.77$--$33.38~\mathrm{Hz}$, $1{,}642$--$7{,}398$ holdout edges) and two span sparse regimes ($1.50$--$1.57~\mathrm{Hz}$, $92$--$237$ holdout edges). Both range dispersion ($\mathrm{std}$) and negative first-path power ($-\mathrm{fpp}$) correlate positively with bias across all eight development sequences ($\rho_{\mathrm{std}} \in [0.0752, 0.2950]$, $\rho_{-\mathrm{fpp}} \in [0.1358, 0.3813]$).
+  \item \textbf{Unseen confirmatory holdout cohort ($n = 8$ sequences; \texttt{prereg-task5-v1}):} Downloaded and evaluated strictly after freezing code hashes, parameters, comparators, and statistical tests in \texttt{results/v2/PREREGISTRATION.md} (Git commit \texttt{88b835a}, tag \texttt{prereg-task5-v1}). It comprises six dense \texttt{default\_*} sequences ($4{,}563$--$6{,}895$ holdout edges) and two sparse \texttt{cir*} sequences ($219$--$230$ holdout edges).
+\end{itemize}
+
+\input{table1.tex}
+
+\subsection{Fault Conditions, Methods, and UWB Noise/Gate Audit}\label{sec:faults}
+Each sequence is evaluated on identical calibration/holdout splits and $10~\mathrm{Hz}$ grids across $11$ conditions: $2$ clean sanity checks (\texttt{clean}, \texttt{clean+uwb\_nlos10}) excluded from statistical testing, and $9$ asymmetric faults: \texttt{severe\_fog}, \texttt{depth\_fog}, \texttt{mild\_fog\_lowlight}, \texttt{motion\_blur}, \texttt{intermittent\_fog}, \texttt{camera\_blackout}, \texttt{two\_agent\_fog} (\texttt{ifo002} and \texttt{ifo003} degraded simultaneously), \texttt{severe\_fog+uwb\_nlos10} ($10\%$ i.i.d.\ positive bias in $[1.5, 4.0]~\mathrm{m}$), and \texttt{severe\_fog+uwb\_nlos\_burst} (two $5~\mathrm{s}$ bursts of $[2.0, 4.0]~\mathrm{m}$ bias on \texttt{ifo003}).
+
+To separate visual-reliability partitioning from asymmetric gating and heteroscedastic UWB noise modeling, we audited the exact $\sigma_r$ and gate configuration of every gated baseline on the development cohort (\texttt{task3\_uwb\_sigma\_audit.csv}, Table~\ref{tab:uwb_audit}). Crucially, all four gated methods entering the five-method preregistered Task~5 comparison---\texttt{v4-NoRec}, \textsc{Safe-Sel v4 (Full)}, \textsc{Soft-Weighted+AsymGate+Het}, and \textsc{Equal+AsymGate (NoVis)}---share the exact same heteroscedastic noise model (\texttt{sig\_het\_cur}) and asymmetric gate ($[-4.0, 2.6]\sigma$, Huber divisor $1.345$). Variants omitting \textsc{+Het} (such as \textsc{Soft-Weighted+AsymGate}, homogeneous \texttt{uwb\_sigma}) are excluded from the five-method cross-cohort comparison.
+
+\input{table2.tex}
+
+\subsection{Metrics and Pre-Committed Sequence-Level Statistical Protocol}\label{sec:stats_plan}
+Metrics evaluated per run are: (i) fleet aggregate 3D RMSE (\texttt{agg\_rmse}, m); (ii) degraded-agent path-length ratio error $|\mathrm{PR3}-1|$ (\texttt{abs\_pr3\_err}; ideal $= 0$, lower is better; verified strictly positive across all saved CSVs); (iii) counterfactual peer isolation leakage RMSE (\texttt{cf\_iso\_leak\_rmse}, m), measuring clean-peer trajectory deviation relative to the method's own clean-VO counterfactual (identically $0.0000~\mathrm{m}$ for Independent VO and clean conditions); (iv) supplementary counterfactual metrics \texttt{drop\_deg\_leak\_rmse} and \texttt{cf\_peer\_rmse\_delta} (\texttt{dpeer\_cf}); and (v) 3D ANEES (ideal $= 3.0$) and empirical $95\%$ $\chi^2$ coverage (\texttt{cov95})~\cite{ref3}.
+
+All inferential statistics follow \texttt{results/v2/STATS\_PLAN.md} (development cohort, Task~3) and \texttt{results/v2/PREREGISTRATION.md} (unseen holdout, Task~5, tag \texttt{prereg-task5-v1}):
+\begin{itemize}
+  \item \textbf{Unit of analysis:} The sequence ($n = 8$ per cohort). For every metric, each sequence's value is the mean over the $9$ asymmetric fault conditions. Run-level ($n = 72$) summaries are strictly descriptive with no $p$-values.
+  \item \textbf{Test and uncertainty:} Exact two-sided paired Wilcoxon signed-rank test~\cite{ref21}, accompanied by mean and median paired differences ($A - B$; negative favors $A$), win/loss counts out of~$8$, and $95\%$ percentile bootstrap confidence intervals for the mean resampling whole sequences ($B = 10{,}000$, seed~$7$).
+  \item \textbf{Multiple-testing control:} Holm--Bonferroni correction~\cite{ref22} within each family.
+  \begin{itemize}
+    \item \emph{Development (Task~3, NOT confirmatory):} Primary \texttt{agg\_rmse} ($k = 3$: \textsc{Safe-Sel v4 (Full)} vs.\ \textsc{Soft+Gate+Het}, \textsc{Equal+AsymGate (NoVis)}, and Independent VO); Secondary ($k = 2$: \textsc{Safe-Sel v4 (Full)} vs.\ \textsc{Soft+Gate+Het} on $|\mathrm{PR3}-1|$ and \texttt{cf\_iso\_leak\_rmse}); Exploratory ablations ($k = 7$; minimum achievable $p_{\mathrm{holm}}$ at $n = 8$ is $7 \times 2^{-7} = 0.0547$, so no significance is claimed and no ablation is termed a ``win'' or ``strong evidence''); uncounted diagnostic AD1 (sym~$4\sigma$); and post-hoc \texttt{v4-NoRec} contrasts (PH1--PH6, no Holm).
+    \item \emph{Unseen Confirmatory (Task~5, \texttt{prereg-task5-v1}):} Primary candidate \texttt{v4-NoRec} (frozen prior to unseen downloads). Primary \texttt{agg\_rmse} family ($k = 4$, min achievable $p_{\mathrm{holm}} = 0.031250$): vs.\ \textsc{Safe-Sel v4 (Full)}, \textsc{Soft-Weighted+AsymGate+Het}, \textsc{Equal+AsymGate (NoVis)}, and Independent VO. Secondary family ($k = 2$, min achievable $p_{\mathrm{holm}} = 0.015625$): vs.\ \textsc{Soft-Weighted+AsymGate+Het} on $|\mathrm{PR3}-1|$ and \texttt{cf\_iso\_leak\_rmse}.
+  \end{itemize}
+  \item \textbf{Frozen integrity:} Eight source files locked via SHA-256 hashes recorded in \texttt{PREREGISTRATION.md} (commit \texttt{88b835a}) remained verified ($8/8$ match, clean tracked diff) through Task~5 (\texttt{79efc5d}), Task~6 (\texttt{da72526}), and Task~7 (\texttt{381d45a}).
+\end{itemize}
+
+%%=============================================================%%
+\section{Results and Analysis}\label{sec:results}
+%%=============================================================%%
+
+\subsection{Preregistered Confirmatory Results (Unseen Cohort, $n = 8$)}\label{sec:confirmatory}
+Table~\ref{tab:table3} reports all six preregistered exact paired Wilcoxon tests on the unseen holdout cohort ($n = 8$, tag \texttt{prereg-task5-v1}; see also Fig.~\ref{fig:fig1}). Three outcomes reach Holm-adjusted significance ($\alpha = 0.05$), two are null/non-significant, and one reverses direction relative to development data:
+\begin{itemize}
+  \item \textbf{Confirmed: \texttt{v4-NoRec} vs.\ Independent VO (\texttt{agg\_rmse}).} \texttt{v4-NoRec} achieves $1.7348$ vs.\ $1.9959~\mathrm{m}$ ($\Delta = -0.2610~\mathrm{m}$, $95\%$ CI $[-0.3661, -0.1570]$, $8/0$, $p_{\mathrm{exact}} = 0.007812$, $p_{\mathrm{holm}} = 0.031250$).
+  \item \textbf{Confirmed: \texttt{v4-NoRec} vs.\ Soft-Weighted+AsymGate+Het ($|\mathrm{PR3}-1|$).} \texttt{v4-NoRec} cuts degraded-agent path-length error by $43.6\%$ ($1.0526$ vs.\ $1.8660$, $\Delta = -0.8134$, $95\%$ CI $[-1.0393, -0.5875]$, $8/0$, $p_{\mathrm{exact}} = 0.007812$, $p_{\mathrm{holm}} = 0.015625$).
+  \item \textbf{Confirmed--Reversed favoring Soft-Weighted+AsymGate+Het (\texttt{cf\_iso\_leak\_rmse}).} Contrary to the expectation of lower isolation leakage, \texttt{v4-NoRec} incurs higher counterfactual leakage ($0.5333$ vs.\ $0.4280~\mathrm{m}$, $\Delta = +0.1053~\mathrm{m}$, $95\%$ CI $[+0.0437, +0.1718]$, $1/7$, $p_{\mathrm{exact}} = 0.023438$, $p_{\mathrm{holm}} = 0.023438$).
+  \item \textbf{Null: \texttt{v4-NoRec} vs.\ Soft-Weighted+AsymGate+Het (\texttt{agg\_rmse}).} Aggregate RMSE is statistically indistinguishable ($1.7348$ vs.\ $1.7147~\mathrm{m}$, $\Delta = +0.0201~\mathrm{m}$, median $-0.0147~\mathrm{m}$, $95\%$ CI $[-0.0172, +0.0623]$, $5/3$, $p_{\mathrm{holm}} = 0.742188$).
+  \item \textbf{Non-significant directional gain vs.\ Equal+AsymGate (NoVis) (\texttt{agg\_rmse}).} Despite a $-0.1413~\mathrm{m}$ mean difference and $7/1$ sequence ordering ($1.7348$ vs.\ $1.8761~\mathrm{m}$, $95\%$ CI $[-0.2156, -0.0659]$, $p_{\mathrm{exact}} = 0.023438$), Holm correction across $k = 4$ yields $p_{\mathrm{holm}} = 0.070312$ (n.s.).
+  \item \textbf{Dev-selection reversal (n.s.): \texttt{v4-NoRec} vs.\ Safe-Sel v4 (Full) (\texttt{agg\_rmse}).} Removing the recovery window flips from $-0.0272~\mathrm{m}$ on development data to $+0.0231~\mathrm{m}$ on unseen data ($1.7348$ vs.\ $1.7117~\mathrm{m}$, $95\%$ CI $[+0.0071, +0.0420]$, $1/7$, $p_{\mathrm{exact}} = 0.039062$, $p_{\mathrm{holm}} = 0.078125$).
+\end{itemize}
+
+% TODO: Match filename & label to your uploaded Table 3 file.
+\inputtableorplaceholder{table3.tex}{Preregistered Task~5 confirmatory exact paired Wilcoxon results on the unseen holdout cohort ($n = 8$, tag \texttt{prereg-task5-v1}).}{tab:table3}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphicsorplaceholder{fig1_forest_confirmatory_vs_dev.pdf}{Paired-Difference Forest Plot: v4-NoRec vs.\ Comparators}
+  \caption{Paired differences, \texttt{v4-NoRec} minus comparator, with $95\%$ whole-sequence bootstrap intervals (negative favours \texttt{v4-NoRec}). Open circles: development cohort (post-hoc, not confirmatory). Diamonds: unseen cohort, coloured when $p_{\mathrm{holm}}<0.05$.}\label{fig:fig1}
+\end{figure}
+
+\subsection{Development-Cohort Sequence-Level Statistics and Ablations ($n = 8$, NOT Confirmatory)}\label{sec:dev_stats}
+Table~\ref{tab:table4} reproduces the complete pre-committed Task~3 sequence-level results on the development cohort ($n = 8$, NOT confirmatory), visualized in Fig.~\ref{fig:fig2}. On development data, \textsc{Safe-Sel v4 (Full)} outperformed Independent VO ($p_{\mathrm{holm}} = 0.0234$, $8/0$) and reduced $|\mathrm{PR3}-1|$ relative to \textsc{Soft-Weighted+AsymGate+Het} ($p_{\mathrm{holm}} = 0.0156$, $8/0$), while already displaying higher \texttt{cf\_iso\_leak\_rmse} than \textsc{Soft-Weighted+AsymGate+Het} ($\Delta = +0.0617~\mathrm{m}$, $1/7$, $p_{\mathrm{holm}} = 0.0156$). All seven exploratory ablations (A1--A7, Holm $k = 7$) have a minimum achievable $p_{\mathrm{holm}}$ of $0.0547$ at $n = 8$; accordingly, we report effect sizes and bootstrap CIs strictly descriptively without claiming significance, ``wins,'' or ``strong evidence'' for any ablation component. Notably, A4 (\textsc{v4 Recovery Window}) produced $\Delta = +0.0272~\mathrm{m}$ ($3/5$, $95\%$ CI $[-0.0094, +0.0667]$), which motivated the post-hoc \texttt{v4-NoRec} candidate prior to Task~5---an effect that reversed sign on unseen data.
+
+% TODO: Match filename & label to your uploaded Table 4 file.
+\inputtableorplaceholder{table4.tex}{Task~3 sequence-level results and exploratory ablations on the development cohort ($n = 8$, NOT confirmatory).}{tab:table4}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphicsorplaceholder{fig2_forest_task3_dev_ablations.pdf}{Development-Cohort Forest Plot: Safe-Sel v4 (Full) Baselines \& Ablations}
+  \caption{Development cohort only (not confirmatory): \textsc{Safe-Sel v4 (Full)} minus baselines and ablations, with $95\%$ bootstrap intervals.}\label{fig:fig2}
+\end{figure}
+
+\subsection{Descriptive 72-Run Development Summary (No $p$-Values)}\label{sec:dev_72run}
+For completeness and comparability across $21$ distinct baselines and ablations, Table~\ref{tab:table5} lists run-level descriptive statistics across the $8 \times 9 = 72$ asymmetric fault runs on the development cohort (NOT confirmatory; no $p$-values). On the matched asymmetric gate ($[-4.0, 2.6]\sigma$, divisor $1.345$), gating lowers \textsc{Equal-Weight} RMSE from $1.6189$ to $1.5716~\mathrm{m}$ and \textsc{Cauchy M-Est} from $1.6215$ to $1.5717~\mathrm{m}$, while \textsc{Split-CI} remains highest ($1.7571 / 1.7536~\mathrm{m}$). Adding gating and heteroscedastic noise to \textsc{Soft-Weighted (Vis)} lowers its descriptive mean RMSE from $1.4470$ to $1.4107~\mathrm{m}$ and $|\mathrm{PR3}-1|$ from $2.5298$ to $2.2734$ (still $84.3\%$ higher than \texttt{v4-NoRec}'s $1.2335$ on dev; i.e., \texttt{v4-NoRec} is $45.7\%$ lower).
+
+% TODO: Match filename & label to your uploaded Table 5 file.
+\inputtableorplaceholder{table5.tex}{Descriptive 72-run summary across all 22 baselines and ablations on the development cohort (NOT confirmatory; no $p$-values).}{tab:table5}
+
+\subsection{Cross-Cohort Comparison: Dev ($n = 8$) vs.\ Unseen ($n = 8$) vs.\ Combined ($n = 16$, Descriptive)}\label{sec:cross_cohort}
+Table~\ref{tab:table6} compares all five Task~5 methods across the development cohort, unseen holdout, and descriptive combined pool ($n = 16$, no $p$-values), while Table~\ref{tab:table7} and Figs.~\ref{fig:fig3}--\ref{fig:fig4} expose single-sequence drivers across all $16$ sequences:
+\begin{itemize}
+  \item \textbf{Recovery-window sign flip driven by two dev sequences:} Almost the entire $-0.0272~\mathrm{m}$ development advantage of \texttt{v4-NoRec} over \textsc{Safe-Sel v4 (Full)} came from \texttt{default\_3\_random\_0b} ($1.0964$ vs.\ $1.2175~\mathrm{m}$, $-0.1211~\mathrm{m}$) and \texttt{oneTagPerRobot\_3\_random\_0} ($1.0853$ vs.\ $1.1837~\mathrm{m}$, $-0.0984~\mathrm{m}$). Across all $16$ sequences descriptively, the two methods are tied ($1.5693$ vs.\ $1.5714~\mathrm{m}$, mean $\Delta = -0.0020~\mathrm{m}$, median $+0.0093~\mathrm{m}$, $6/10$).
+  \item \textbf{Single-sequence leverage vs.\ Soft-Weighted+AsymGate+Het:} Although \texttt{v4-NoRec} trailed \textsc{Soft-Weighted+AsymGate+Het} on $6/8$ development sequences (median $+0.0211~\mathrm{m}$), one sparse sequence (\texttt{cirobstacles\_3\_random\_0}: $1.6145$ vs.\ $1.8095~\mathrm{m}$, $-0.1950~\mathrm{m}$) pulled the dev mean slightly negative ($-0.0068~\mathrm{m}$). On unseen data, \textsc{Soft-Weighted+AsymGate+Het} led slightly on mean ($1.7147$ vs.\ $1.7348~\mathrm{m}$), driven primarily by \texttt{default\_3\_zigzag\_1} ($+0.1287~\mathrm{m}$).
+  \item \textbf{Consistent $7/1$ pattern vs.\ Equal+AsymGate (NoVis):} In both cohorts, the sole exception favoring \textsc{Equal+AsymGate (NoVis)} occurred on a zigzag sequence---dev \texttt{default\_3\_zigzag\_0} ($+0.1455~\mathrm{m}$) and unseen \texttt{default\_3\_zigzag\_2} ($+0.0267~\mathrm{m}$).
+  \item \textbf{Baseline $|\mathrm{PR3}-1|$ context:} All three visual-reliability methods exhibit substantially higher $|\mathrm{PR3}-1|$ across all $16$ sequences (\texttt{v4-NoRec}: $1.1430$, \textsc{Full}: $1.1924$, \textsc{Soft+Gate+Het}: $2.0697$) than \textsc{Equal+AsymGate (NoVis)} ($0.2838$) and Independent VO ($0.3487$), possibly reflecting a trade-off between aggressive UWB pull during visual outages and path-length smoothness.
+  \item \textbf{Unseen covariance consistency:} All methods remain severely overconfident on unseen clean peers: \texttt{v4-NoRec} (ANEES $100.40$, $\mathrm{Cov95} = 26.9\%$), \textsc{Safe-Sel v4 (Full)} ($83.62$, $29.2\%$), \textsc{Soft+Gate+Het} ($55.49$, $37.9\%$), \textsc{Equal+AsymGate} ($100.75$, $15.4\%$), and Independent VO ($33.26$, $45.8\%$).
+\end{itemize}
+
+% TODO: Match filenames & labels to your uploaded Table 6 and Table 7 files.
+\inputtableorplaceholder{table6.tex}{Cross-cohort comparison of all five Task~5 methods across Dev ($n=8$), Unseen ($n=8$), and Combined ($n=16$, descriptive).}{tab:table6}
+\inputtableorplaceholder{table7.tex}{Per-sequence driver breakdown across all 16 MILUV sequences.}{tab:table7}
+
+\begin{sidewaysfigure}
+  \centering
+  \includegraphics[width=\textheight,height=0.75\textwidth,keepaspectratio]{fig3_slope_dev_vs_unseen_key_pairs.pdf}
+  \caption{Per-sequence differences between \texttt{v4-NoRec} and two comparators. The dashed line separates development and unseen sequences.}\label{fig:fig3}
+\end{sidewaysfigure}
+
+
+
+\subsection{Condition-Wise Patterns and Post-Hoc Mechanism Diagnostics (Unseen $n = 8$)}\label{sec:diagnostics}
+Figs.~\ref{fig:fig5}--\ref{fig:fig6} and Tables~\ref{tab:table8}--\ref{tab:table10} summarize the post-hoc diagnostic slices extracted strictly from saved \texttt{task5\_runs.csv} (descriptive only, no $p$-values):
+\begin{itemize}
+  \item \textbf{Why removing the recovery window reversed on unseen data (Tables~\ref{tab:table8} and~\ref{tab:table9}):} Removing the recovery window increased UWB edge rejections on all $8/8$ unseen sequences ($+1.7$ on \texttt{cir\_3\_random3\_2} up to $+89.6$ on \texttt{default\_3\_zigzag\_1}) because relocking agents entered $\mathcal{R}_k$ prematurely with tighter innovation covariance ($\sigma_{\mathrm{vo}}$ rather than $0.06~\mathrm{m}$). Condition-wise, \textsc{Safe-Sel v4 (Full)} outperformed \texttt{v4-NoRec} on \texttt{camera\_blackout} ($\Delta_{\mathrm{agg}} = +0.0937~\mathrm{m}$, $225.25$ recovery steps, $+129.5$ extra rejections), \texttt{depth\_fog} ($+0.0793~\mathrm{m}$), \texttt{motion\_blur} ($+0.0780~\mathrm{m}$), and \texttt{intermittent\_fog} ($+0.0462~\mathrm{m}$), whereas \texttt{severe\_fog*} rarely triggered recovery ($15.50$ steps, $|\Delta_{\mathrm{agg}}| \le 0.0114~\mathrm{m}$). A striking exception is \texttt{mild\_fog\_lowlight}, which triggered the most recovery steps ($271.38$, $+74.8$ extra rejections) yet favored \texttt{v4-NoRec} ($\Delta_{\mathrm{agg}} = -0.0803~\mathrm{m}$, $\Delta_{\mathrm{ifo003}} = -0.1688~\mathrm{m}$).
+  \item \textbf{Why \texttt{cf\_iso\_leak\_rmse} favored Soft-Weighted+AsymGate+Het (Tables~\ref{tab:table9} and~\ref{tab:table10}):} \texttt{v4-NoRec} exhibited higher \texttt{cf\_iso\_leak\_rmse} in all $9/9$ asymmetric conditions ($+0.0181~\mathrm{m}$ in \texttt{two\_agent\_fog} up to $+0.2134~\mathrm{m}$ in \texttt{intermittent\_fog}) and across all $6/6$ dense-UWB \texttt{default\_*} sequences ($+0.0628$ to $+0.2483~\mathrm{m}$), alongside more UWB rejections on $8/8$ unseen sequences ($+9.0$ to $+83.2~\mathrm{edges/run}$). Importantly, the two largest gaps reflect distinct behaviors: on \texttt{default\_3\_zigzag\_1} ($+0.2483~\mathrm{m}$), counterfactual divergence coincided with worse peer accuracy ($\Delta\mathrm{cf\_peer} = +0.1405~\mathrm{m}$, $\Delta\mathrm{ifo001} = +0.2936~\mathrm{m}$, $\Delta\mathrm{ifo002} = +0.1189~\mathrm{m}$), whereas on \texttt{default\_3\_zigzag\_2} ($+0.2380~\mathrm{m}$), \texttt{v4-NoRec} diverged from its clean-VO counterfactual without harming peer RMSE ($\Delta\mathrm{cf\_peer} = -0.0158~\mathrm{m}$, $\Delta\mathrm{ifo001} = -0.0179~\mathrm{m}$, $\Delta\mathrm{ifo002} = -0.0341~\mathrm{m}$). Note also that \texttt{norec\_reg\_starved} equals \texttt{norec\_n\_unobs} identically across all $8$ unseen sequences ($345.0$--$503.4~\mathrm{steps/run}$).
+\end{itemize}
+
+% TODO: Match filenames & labels to your uploaded Table 8, Table 9, and Table 10 files.
+
+\begin{sidewaysfigure}
+  \centering
+  \includegraphics[width=\textheight,height=0.75\textwidth,keepaspectratio]{fig5_heatmap_unseen_conditions.pdf}
+  \caption{Unseen cohort, condition-wise means. Asterisks mark clean sanity conditions, excluded from testing.}\label{fig:fig5}
+\end{sidewaysfigure}
+
+\begin{sidewaysfigure}
+  \centering
+  \includegraphics[width=\textheight,height=0.75\textwidth,keepaspectratio]{fig6_heatmap_dev_vs_unseen_and_gaps.pdf}
+  \caption{Condition-wise RMSE for the development and unseen cohorts, and unseen gaps of \texttt{v4-NoRec} (descriptive only).}\label{fig:fig6}
+\end{sidewaysfigure}
+
+\subsection{Supporting Development-Cohort Audits (Legacy Reference, NOT Confirmatory)}\label{sec:legacy_audits}
+On the $8$ development sequences (commits \texttt{facf89d}/\texttt{b7321f8}; exploratory, not confirmatory), we retain five engineering audits validating implementation fidelity:
+
+\begin{table}[htbp]
+\centering
+\caption{Pooled visual degradation detection ablation on the development cohort ($n = 8$ development sequences; NOT confirmatory), reporting Brier score~\cite{ref23} and ECE~\cite{ref24} from legacy commits \texttt{facf89d}/\texttt{b7321f8}.}\label{tab:table11}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Visual Detector & AUROC $\uparrow$ & AUPRC $\uparrow$ & Brier $\downarrow$ & ECE $\downarrow$ \\
+\midrule
+Dual-Cue (\texttt{log\_inliers} $+$ \texttt{inlier\_ratio}) & 0.9789 & 0.9612 & 0.0665 & 0.0678 \\
+Single-Cue (\texttt{inlier\_ratio} only) & 0.9898 & 0.9793 & 0.0465 & 0.0477 \\
+Single-Cue (\texttt{log\_inliers} only) & 0.9104 & 0.8910 & 0.0845 & 0.0764 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Visual-cue detection ablation (Table~\ref{tab:table11}):} \texttt{inlier\_ratio} alone outperformed both the dual-cue detector and \texttt{log\_inliers} across AUROC, AUPRC, Brier score~\cite{ref23}, and ECE~\cite{ref24}, because raw inlier counts vary with scene texture density. In end-to-end filtering (legacy log \texttt{results/logs/05\_q1\_full\_table.csv}, branch \texttt{q1-upgrade-autoro}), \textsc{Inlier-Ratio Only (v4)} closely matched \textsc{Safe-Sel v4 (Full)} ($1.428$ vs.\ $1.431~\mathrm{m}$). On clean development runs, empirical split-conformal false-alarm rates~\cite{ref17,ref19} were $1.09\%$ ($\alpha = 0.01$), $2.57\%$ ($\alpha = 0.02$), and $8.29\%$ ($\alpha = 0.05$).
+  \item \textbf{Calibration kinematics:} Replacing ground-truth calibration kinematics with VO-only kinematics shifted mean RMSE by $+0.0004~\mathrm{m}$ ($\max|\Delta| = 0.0034~\mathrm{m}$), indicating negligible kinematic leakage.
+  \item \textbf{$\mathcal{U}_k \leftrightarrow \mathcal{U}_k$ coupling variants:} Across three strictly PSD options on \texttt{two\_agent\_fog}, \texttt{u\_joseph} (default: $2.1893~\mathrm{m}$) recorded lower descriptive RMSE than dropping $\mathcal{U} \leftrightarrow \mathcal{U}$ edges (\texttt{block\_uu}: $2.2376~\mathrm{m}$) or Split-CI on $\mathcal{U} \leftrightarrow \mathcal{U}$ (\texttt{u\_split\_ci}: $2.3188~\mathrm{m}$), and similarly on \texttt{severe\_fog+uwb\_nlos\_burst} ($1.3988$ vs.\ $1.4122$ and $1.4262~\mathrm{m}$). The sparse $1.50~\mathrm{Hz}$ sequence \texttt{cir\_3\_random3\_0} reversed this ordering ($2.373~\mathrm{m}$ for \texttt{u\_joseph} vs.\ $2.003~\mathrm{m}$ for \texttt{block\_uu}).
+  \item \textbf{One-at-a-time hyperparameter sensitivity:} Varying $\alpha_{\mathrm{obs}} \in [0.25, 0.85]$ moved mean RMSE within $1.430$--$1.434~\mathrm{m}$ ($0.004~\mathrm{m}$ range), and $\sigma_{\mathrm{cap}} \ge 0.030~\mathrm{m}$ was flat at $1.431~\mathrm{m}$ (Remark~\ref{rem:hparams}). Tighter values ($q_{\mathrm{obs}} = 0.09~\mathrm{m}$: $1.422~\mathrm{m}$, $\mathrm{PR3} = 1.93$; $g_+ = 2.0$: $1.405~\mathrm{m}$, $\mathrm{PR3} = 2.15$) were not adopted to avoid development-set tuning.
+  \item \textbf{Oracle invariance, PSD audit, and runtime:} Across $24$ oracle-partition runs (including \texttt{two\_agent\_fog} with $\mathcal{U} \leftrightarrow \mathcal{U}$ active), maximum clean-peer position deviation was exactly $0.000~\mathrm{m}$, empirically verifying Theorem~\ref{thm:invariance}. All $12 \times 88 = 1{,}056$ audited runs exhibited $0/1{,}056$ pre-projection eigenvalues below $-10^{-9}$ (Remark~\ref{rem:psdaudit}), with $0.65~\mathrm{ms/step}$ average CPU runtime ($\approx 1{,}538~\mathrm{Hz}$).
+\end{itemize}
+
+%%=============================================================%%
+\section{Discussion and Limitations}\label{sec:discussion}
+%%=============================================================%%
+Separating development from preregistered holdout evaluation fundamentally sharpens what can and cannot be claimed for selective asymmetric EKF fusion:
+\begin{enumerate}
+  \item \textbf{What holds.} Cooperation with \texttt{v4-NoRec} lowered aggregate RMSE relative to Independent VO in $16/16$ sequences (unseen: $p_{\mathrm{holm}}=0.031250$). This comparison does not isolate the benefit of selectivity. Relative to the matched soft-weighted baseline, $|\mathrm{PR3}-1|$ was lower in $16/16$ sequences (unseen: $p_{\mathrm{holm}}=0.015625$). \textsc{Equal+AsymGate} and Independent VO were nevertheless far better on this metric than any visual-reliability method.
+  \item \textbf{Why hard partitioning reversed on counterfactual peer leakage.} On unseen data, \textsc{Soft-Weighted+AsymGate+Het} achieved significantly lower \texttt{cf\_iso\_leak\_rmse} than \texttt{v4-NoRec} ($0.4280$ vs.\ $0.5333~\mathrm{m}$, $p_{\mathrm{holm}} = 0.023438$). This does not contradict Theorem~\ref{thm:invariance}: Theorem~\ref{thm:invariance} assumes a static partition (verified to $0.000~\mathrm{m}$ in $24$ oracle runs), whereas learned partitions switch dynamically. A likely but untested explanation is that smooth continuous down-weighting avoids abrupt relocking transitions and triggers fewer UWB rejections ($8/8$ unseen sequences), reducing counterfactual drift on healthy peers---though as \texttt{default\_3\_zigzag\_2} illustrates ($\Delta\mathrm{cf\_leak} = +0.2380~\mathrm{m}$ yet $\Delta\mathrm{cf\_peer} = -0.0158~\mathrm{m}$), higher counterfactual divergence does not always worsen absolute peer RMSE.
+  \item \textbf{Development-selection reversal of the recovery window.} Selecting \texttt{v4-NoRec} post-hoc from a $-0.0272~\mathrm{m}$ development gap driven by two sequences failed to replicate unseen ($+0.0231~\mathrm{m}$ vs.\ \textsc{Safe-Sel v4 (Full)}, $1/7$, $p_{\mathrm{holm}} = 0.078125$). Retaining the $2.0~\mathrm{s}$ recovery window with relaxed noise prevented premature anchor relocking and reduced UWB rejections across $8/8$ unseen sequences, especially in \texttt{camera\_blackout}, \texttt{depth\_fog}, \texttt{motion\_blur}, and \texttt{intermittent\_fog}. Why \texttt{mild\_fog\_lowlight} favored \texttt{v4-NoRec} despite triggering $271.38$ recovery steps warrants dedicated timestep-level analysis of covariance reset dynamics.
+  \item \textbf{Single-anchor observability loss.} When two UAVs lose vision, ranges from one anchor cannot resolve tangential motion. On development data \texttt{v4-NoRec} ($2.148~\mathrm{m}$) trailed \textsc{Equal+AsymGate} ($1.899~\mathrm{m}$) and Independent VO ($1.957~\mathrm{m}$). On unseen data it reached $2.313~\mathrm{m}$, against $2.174~\mathrm{m}$ for \textsc{Equal+AsymGate}, $2.446~\mathrm{m}$ for \textsc{Soft+Gate+Het}, and $2.422~\mathrm{m}$ for Independent VO.
+  \item \textbf{Constant-velocity covariance overconfidence.} Both cohorts confirm severe under-dispersion across CV-EKF methods: unseen clean-peer $95\%$ coverage is $26.9\%$ (\texttt{v4-NoRec}), $29.2\%$ (\textsc{Full}), $37.9\%$ (\textsc{Soft+Gate+Het}), $15.4\%$ (\textsc{Equal+AsymGate}), and $45.8\%$ (Independent VO), echoing development Split-CI's trade-off ($88.5\%$ legacy clean-peer coverage at $1.7571~\mathrm{m}$ RMSE). Unmodeled correlated VO drift and simplified CV kinematics remain the primary consistency bottleneck.
+  \item \textbf{Statistical power ceiling, conformal drift, and scope.} With $n = 8$ unseen sequences, Holm-adjusted exact Wilcoxon tests have a tight granularity floor ($p_{\mathrm{holm}} \ge 0.031250$ for $k = 4$), leaving a $7/1$ improvement over \textsc{Equal+AsymGate (NoVis)} ($-0.1413~\mathrm{m}$) non-significant ($p_{\mathrm{holm}} = 0.070312$). Additionally, temporal autocorrelation drives empirical clean false alarms to $8.29\%$ at $\alpha = 0.05$ ($1.09\%$ at $\alpha = 0.01$), \texttt{inlier\_ratio} matches dual-cue scoring on MILUV, and evaluation is limited to $N = 3$ indoor UAVs without IMU preintegration. Future work should prioritize larger teams ($N > 3$), outdoor environments, IMU-aided propagation, adaptive $\mathcal{U}$-subsystem covariance inflation, and hybrid soft-weighting with recovery-gated decoupling.
+  \item \textbf{Evaluation validity.} Visual degradation and NLOS faults are synthetic, the unseen sequences come from the same dataset and environment as the development sequences, and the team has only three UAVs.
+\end{enumerate}
+
+%%=============================================================%%
+\section{Conclusion}\label{sec:conclusion}
+%%=============================================================%%
+We presented OASA-EKF, a selective cooperative localization filter, and evaluated it with a preregistered holdout protocol on eight unseen MILUV sequences (\texttt{prereg-task5-v1}). It lowered aggregate RMSE relative to Independent VO ($\Delta=-0.2610~\mathrm{m}$, $p_{\mathrm{holm}}=0.031250$) and degraded-agent path-length error $|\mathrm{PR3}-1|$ relative to a matched-gate, matched-noise soft-weighted baseline ($\Delta=-0.8134$, $p_{\mathrm{holm}}=0.015625$). Equally importantly, preregistered out-of-sample testing exposes real trade-offs hidden by development data: \texttt{v4-NoRec} matches \textsc{Soft-Weighted+AsymGate+Het} on aggregate RMSE ($p_{\mathrm{holm}} = 0.742188$), incurs significantly higher counterfactual peer isolation leakage under dynamic switching ($p_{\mathrm{holm}} = 0.023438$), and reverses sign relative to \textsc{Safe-Sel v4 (Full)} when the recovery window is removed ($p_{\mathrm{holm}} = 0.078125$). Together, these verified findings establish both the practical strengths and the precise operating boundaries of selective asymmetric cooperative EKF fusion.
+
+%%=============================================================%%
+\backmatter
+\section*{Declarations}
+\begin{itemize}
+  % TODO: confirm this funding statement is true.
+  \item \textbf{Funding:} This research was funded by the research supervisor, Torun Debnath.
+  \item \textbf{Competing interests:} The authors declare no competing interests.
+  % TODO: edit this list so it matches the tools actually used.
+  \item \textbf{Use of generative AI:} The authors used Gemini, ChatGPT, and Claude to assist with code, analysis checks, figure generation, and manuscript drafting. The authors reviewed all outputs and take full responsibility for the content.
+  \item \textbf{Ethics approval and consent to participate:} Not applicable.
+  \item \textbf{Author contributions:} Sumya Akter Srutty: conceptualization, methodology, software implementation, experimental evaluation, and writing (original draft). Abul Barakat Md Yahiya Abid: formal analysis support, validation, visualization, and writing (review and editing). Torun Debnath: supervision, funding acquisition, project administration, and writing (review and editing).
+  \item \textbf{Data availability:} Experiments use the publicly available MILUV multi-UAV dataset~\cite{ref10}.
+  \item \textbf{Code, preregistration, and artifact availability:} Legacy development benchmark artifacts are archived in repository \url{https://github.com/Shrutisru/p2-selective-coop-uav-localization} (branch \texttt{q1-upgrade-autoro}, commits \texttt{facf89d}/\texttt{b7321f8}). All Task~3--7 audit artifacts, saved CSVs, preregistration documents, and vector figures are immutably archived on branch \texttt{q1-v2-audit}: commit \texttt{88b835a} (tag \texttt{prereg-task5-v1}, frozen \texttt{results/v2/PREREGISTRATION.md} prior to unseen downloads), commit \texttt{79efc5d} (tag \texttt{results-task5-v1}, confirmatory Task~5 results), commit \texttt{da72526} (post-hoc Task~6 dev-vs-unseen comparison and diagnostics), and commit \texttt{381d45a} (Task~7 vector PDF/PNG figures \texttt{fig1}--\texttt{fig6} and manifest).
+\end{itemize}
+
+\begin{appendices}
+\section{Supplementary diagnostics}\label{sec:appendix}
+\input{table8.tex}
+\input{table9.tex}
+\input{table10.tex}
+\begin{sidewaysfigure}
+  \centering
+  \includegraphics[width=\textheight,height=0.75\textwidth,keepaspectratio]{fig4_slope_all5_methods_profiles.pdf}
+  \caption{Per-sequence means (dots) and cohort means (bars) for the five methods.}\label{fig:fig4}
+\end{sidewaysfigure}
+\end{appendices}
+
+%%=============================================================%%
+%% Embedded Bibliography (No external .bib file needed)
+%%=============================================================%%
+\begin{thebibliography}{24}
+
+\bibitem{ref1}
+Roumeliotis, S.I., Bekey, G.A.: Distributed multirobot localization.
+IEEE Transactions on Robotics and Automation \textbf{18}(5), 781--795 (2002).
+\url{https://doi.org/10.1109/TRA.2002.803461}
+
+\bibitem{ref2}
+Xu, H., Zhang, Y., Zhou, B., Wang, L., Yao, X., Meng, G., Shen, S.: Omni-Swarm: A decentralized omnidirectional visual-inertial-UWB state estimation system for aerial swarms.
+IEEE Transactions on Robotics \textbf{38}(6), 3374--3394 (2022).
+\url{https://doi.org/10.1109/TRO.2022.3182503}
+
+\bibitem{ref3}
+Bar-Shalom, Y., Li, X.R., Kirubarajan, T.: Estimation with Applications to Tracking and Navigation: Theory, Algorithms and Software.
+Wiley-Interscience, New York (2001).
+
+\bibitem{ref4}
+Chang, G.: Robust Kalman filtering based on Mahalanobis distance as outlier judging criterion.
+Journal of Geodesy \textbf{88}(4), 391--401 (2014).
+\url{https://doi.org/10.1007/s00190-013-0690-8}
+
+\bibitem{ref5}
+Holland, P.W., Welsch, R.E.: Robust regression using iteratively reweighted least-squares.
+Communications in Statistics --- Theory and Methods \textbf{6}(9), 813--827 (1977).
+\url{https://doi.org/10.1080/03610927708827533}
+
+\bibitem{ref6}
+% TODO: Verify full DOI suffix (PDF showed 10.1109/TSP.2012.22081, which appears truncated).
+Agamennoni, G., Nieto, J.I., Nebot, E.M.: Approximate inference in state-space models with heavy-tailed noise.
+IEEE Transactions on Signal Processing \textbf{60}(10), 5024--5037 (2012).
+\url{https://doi.org/10.1109/TSP.2012.2208106}
+
+\bibitem{ref7}
+Julier, S.J., Uhlmann, J.K.: Simultaneous localisation and map building using split covariance intersection.
+In: Proceedings of the 2001 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), pp.~1257--1262 (2001).
+\url{https://doi.org/10.1109/IROS.2001.977155}
+
+\bibitem{ref8}
+Li, H., Nashashibi, F.: Cooperative multi-vehicle localization using split covariance intersection filter.
+IEEE Intelligent Transportation Systems Magazine \textbf{5}(2), 33--44 (2013).
+\url{https://doi.org/10.1109/MITS.2012.2232967}
+
+\bibitem{ref9}
+Bucy, R.S., Joseph, P.D.: Filtering for Stochastic Processes with Applications to Guidance.
+Interscience Publishers, New York (1968).
+
+\bibitem{ref10}
+Shalaby, M.A., Dahdah, N., Ahmed, S.S., Cossette, C.C., Le~Ny, J., Forbes, J.R.: MILUV: A multi-UAV indoor localization dataset with UWB and vision.
+The International Journal of Robotics Research \textbf{45}(11), 1627--1647 (2026).
+\url{https://doi.org/10.1177/02783649251405898}
+
+\bibitem{ref11}
+Luft, L., Schubert, T., Roumeliotis, S.I., Burgard, W.: Recursive decentralized localization for multi-robot systems with asynchronous pairwise communication.
+The International Journal of Robotics Research \textbf{37}(10), 1152--1167 (2018).
+\url{https://doi.org/10.1177/0278364918760698}
+
+\bibitem{ref12}
+Shalaby, M.A., Cossette, C.C., Le~Ny, J., Forbes, J.R.: Multi-robot relative pose estimation and IMU preintegration using passive UWB transceivers.
+IEEE Transactions on Robotics \textbf{40}, 2410--2429 (2024).
+\url{https://doi.org/10.1109/TRO.2024.3370027}
+
+\bibitem{ref13}
+Julier, S.J., Uhlmann, J.K.: A non-divergent estimation algorithm in the presence of unknown correlations.
+In: Proceedings of the 1997 American Control Conference (Cat.\ No.~97CH36041), vol.~4, pp.~2369--2373. IEEE, Albuquerque, USA (1997).
+\url{https://doi.org/10.1109/ACC.1997.609105}
+
+\bibitem{ref14}
+Huber, P.J.: Robust estimation of a location parameter.
+The Annals of Mathematical Statistics \textbf{35}(1), 73--101 (1964).
+\url{https://doi.org/10.1214/aoms/1177703732}
+
+\bibitem{ref15}
+Maran\`{o}, S., Gifford, W.M., Wymeersch, H., Win, M.Z.: NLOS identification and mitigation for localization based on UWB experimental data.
+IEEE Journal on Selected Areas in Communications \textbf{28}(7), 1026--1035 (2010).
+\url{https://doi.org/10.1109/JSAC.2010.100907}
+
+\bibitem{ref16}
+Shalaby, M.A., Cossette, C.C., Forbes, J.R., Le~Ny, J.: Calibration and uncertainty characterization for ultra-wideband two-way-ranging measurements.
+In: 2023 IEEE International Conference on Robotics and Automation (ICRA), London, United Kingdom, pp.~4128--4134 (2023).
+\url{https://doi.org/10.1109/ICRA48891.2023.10160769}
+
+\bibitem{ref17}
+Vovk, V., Gammerman, A., Shafer, G.: Algorithmic Learning in a Random World.
+Springer, New York (2005).
+\url{https://doi.org/10.1007/b106715}
+
+\bibitem{ref18}
+Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R.J., Wasserman, L.: Distribution-free predictive inference for regression.
+Journal of the American Statistical Association \textbf{113}(523), 1094--1111 (2018).
+\url{https://doi.org/10.1080/01621459.2017.1307116}
+
+\bibitem{ref19}
+Angelopoulos, A.N., Bates, S.: Conformal prediction: A gentle introduction.
+Foundations and Trends in Machine Learning \textbf{16}(4), 494--591 (2023).
+\url{https://doi.org/10.1561/2200000101}
+
+\bibitem{ref20}
+Rousseeuw, P.J., Croux, C.: Alternatives to the median absolute deviation.
+Journal of the American Statistical Association \textbf{88}(424), 1273--1283 (1993).
+\url{https://doi.org/10.1080/01621459.1993.10476408}
+
+\bibitem{ref21}
+Wilcoxon, F.: Individual comparisons by ranking methods.
+Biometrics Bulletin \textbf{1}(6), 80--83 (1945).
+\url{https://doi.org/10.2307/3001968}
+
+\bibitem{ref22}
+Holm, S.: A simple sequentially rejective multiple test procedure.
+Scandinavian Journal of Statistics \textbf{6}(2), 65--70 (1979).
+\url{https://doi.org/10.2307/4615733}
+
+\bibitem{ref23}
+% TODO: Verify original DOI angle-bracket vs parenthesis format (<0001:VOFEIT>).
+Brier, G.W.: Verification of forecasts expressed in terms of probability.
+Monthly Weather Review \textbf{78}(1), 1--3 (1950).
+\url{https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2}
+
+\bibitem{ref24}
+Guo, C., Pleiss, G., Sun, Y., Weinberger, K.Q.: On calibration of modern neural networks.
+In: Proceedings of the 34th International Conference on Machine Learning, Proceedings of Machine Learning Research, vol.~70, pp.~1321--1330. PMLR, Sydney, NSW, Australia (2017).
+\url{https://proceedings.mlr.press/v70/guo17a.html}
+
+\end{thebibliography}
+
+\end{document}

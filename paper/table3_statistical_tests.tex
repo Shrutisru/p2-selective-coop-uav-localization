@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Paired statistical tests comparing baselines against \textbf{OASA-EKF (v4)} over 72 asymmetric runs (8 sequences $\times$ 9 faults). Positive $\Delta$ favors OASA-EKF. Bootstrap CIs are computed over pooled 10\,Hz instantaneous error differences (2\,s circular blocks, $B=1000$).}
+\label{tab:statistical_tests}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Baseline vs.\ OASA-EKF & $\Delta$RMSE (m) & 2\,s Boot 95\% CI (m) & Win (runs / seq) & $p_{\mathrm{run}}$ (Holm) & $p_{\mathrm{seq}}$ (raw) \\
+\midrule
+Independent VO & +0.206 & [+0.167, +0.212] & 68.1\% (8/8) & 5.06e-03 & 0.0078 \\
+Equal-Weight UWB & +0.188 & [+0.138, +0.177] & 58.3\% (6/8) & 0.0240 & 0.0391 \\
+Equal+Chi2-NIS (NoVis) & +0.194 & [+0.142, +0.182] & 61.1\% (7/8) & 0.0221 & 0.0234 \\
+Cauchy M-Est (NoVis) & +0.191 & [+0.130, +0.166] & 55.6\% (6/8) & 0.0240 & 0.0781 \\
+Split-CI (NoVis) & +0.326 & [+0.280, +0.321] & 76.4\% (8/8) & 3.32e-06 & 0.0078 \\
+Soft-Weighted (Vis) & +0.016 & [-0.014, +0.010] & 54.2\% (6/8) & 1.0000 & 0.4609 \\
+Safe-Sel v2 (BinCV+NLOS) & +0.056 & [+0.065, +0.094] & 63.9\% (5/8) & 0.0283 & 0.3125 \\
+Safe-Sel v3 (HardGate) & +0.051 & [+0.079, +0.113] & 62.5\% (5/8) & 0.0922 & 0.3125 \\
+Inlier-Ratio Only (v4) & -0.003 & [-0.004, +0.006] & 47.2\% (4/8) & 1.0000 & 0.8438 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
