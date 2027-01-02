@@ -1,16 +1,23 @@
 # Paper-v1 State Tracker
 
 ## Done
-- **Phase 0 (`606edc3`):** Branch `paper-v1` created from `q1-v2-audit` (`381d45a`); LaTeX extracted to `paper/`; `check_numbers.py` verified 8/8 SHA-256 hashes & 0 table mismatches; `Q1_GAP_REPORT.md` written.
-- **Phase 1 (`acb59b1`):** Added MIT `LICENSE`, updated `README.md`, `repro_v2_to_v3.py`, `repro_v2_colab.ipynb`; local pilot reproduction on `default_3_random_0` (55 runs) matched `results/v2/` to `< 6e-14`.
-- **W1 (`386ba77` + `e7ef414`):** `08_phase2_posthoc.py` completed unseen CSV diagnostics and pilot post-hoc analyses; verified raw image-level fault injection in `02c_extract_multi_seq.py`.
-- **W2 (`5694c1a`):** `DATASET_FEASIBILITY.md` -> **NO-GO** (S3E disjoint Cam/UWB, Omni-swarm 5 exp, D2SLAM Baidu/access, TIERS <8 flights, STAR-loc/MURP fail modality/multi-robot checks). Fell back to Option 3 + W6.
-- **W6 (`a61599f`):** `09_w6_baselines_and_sim.py` completed published baselines (`Luft et al. 2018`, `Roumeliotis & Bekey 2002`, `Split-CI`, `Cauchy M-Est`) on `default_3_random_0` and $N \in \{3, 6, 10, 15\}$ UAV simulation scalability.
-- **W7–W9 (final commit on `paper-v1`):**
-  - Updated `paper/sn-article.tex`: fixed commented-out `\abstract{...}`, unified `OASA-EKF` / `OASA-EKF+Rec` naming, expanded Related Work (2022–2026 DOIs + Table `tab:related_work`), fixed Table 5 caption (`21` variants), added Section 6.7 (`tab:posthoc_pilot`, `tab:sim_scale`).
-  - Added `paper/JOURNAL_COMPARISON.md` (recommending Springer *Journal of Intelligent & Robotic Systems*, Q1, $0 hybrid subscription), `paper/COVER_LETTER.md`, `paper/SUPPLEMENT.md`, and `paper/HOSTILE_REVIEWS.md`.
-  - Re-ran `paper/scripts/check_numbers.py`: 8/8 SHA-256 hashes matched, 0 table mismatches, 0 unresolved `\ref`/`\cite`.
+- **Fix Round 1 (`52d3081` + current commit):**
+  - Force-added `results/v3/` (`posthoc/`, `w6/`, `repro/`) CSVs, JSONs, and reports into git (`git add -f`) so every reported number is backed by committed files.
+  - Extended `paper/scripts/check_numbers.py` to verify both `results/v2/PREREGISTRATION.md` (8/8) and `results/v4/PREREGISTRATION.md` (7/7), `table1.tex`–`table10.tex`, Section 6.7 (`tab:posthoc_pilot`, `tab:sim_scale`), Abstract, and `HOSTILE_REVIEWS.md`.
+  - Fixed `scripts/09_w6_baselines_and_sim.py`: all published baselines now use shared heteroscedastic UWB noise (`sig_het_cur`), evaluated both without and with `AsymGate`, with `Agamennoni (2012) / Welsch` Cauchy citation fixed and `Luft et al. (2018)` simplifications documented; simulation now uses 5 seeds (`mean ± SD`) and the real `VisualReliabilityModel` detector (no oracle).
+  - Updated `paper/sn-article.tex`: removed single-sequence generalizations, fixed overclaims (`3x` inflation labelled over-conservative; sparse-vs-dense ANEES labelled correlation), updated Tables 12–13, and added Section 6.8 (`sec:single_uav_v4`).
+  - Updated `paper/JOURNAL_COMPARISON.md` and `paper/COVER_LETTER.md`: corrected JINT's post-Sep 2024 full-OA APC status and recommended **Autonomous Robots** (Springer, Q1, Hybrid $0 subscription).
+  - Updated `paper/DATASET_FEASIBILITY.md`: recorded exact opened URLs/endpoints and marked unverified cells as `unverified`.
+- **Add-On Steps 1–4 (`prereg-v4`, `52d3081`):**
+  - Confirmed 0 single-UAV sequences ever downloaded/processed.
+  - Documented 16 eligible moving single-UAV flights with 6 static anchors (14 non-obstacle + 2 real-obstacle NLOS) from `configs/miluv_experiments.csv`.
+  - Developed & verified `src/fusion/anchor_aided.py` on spent `default_3_random_0/ifo003` (`OASA-EKF (Anchor)` `0.443 m` vs `VO Only` `1.914 m`).
+  - Preregistered `results/v4/PREREGISTRATION.md`, tagged `prereg-v4`, and pushed before downloading any single-UAV flight.
 
-## Blocked / Remaining for User
-- Local `pdflatex` is not installed on this Windows machine; compile `paper/sn-article.tex` in Overleaf or Google Colab (`notebooks/repro_v2_colab.ipynb`) and visually inspect the final PDF.
-- Complete human-only items in `paper/TODO_HUMAN.md` before journal submission.
+## In Progress / Exact Next Command (Run in Google Colab)
+- Local Figshare download (~35 GB across 16 single-UAV flights at ~300 KB/s) and local `pdflatex` (not installed on Windows) are impractical/unavailable locally.
+- **Exact next step:** Open `notebooks/v4_single_uav_colab.ipynb` in Google Colab to execute:
+  ```bash
+  python scripts/11_v4_single_uav_eval.py --download-missing --prune-raw
+  ```
+  then commit `results/v4/*.csv`, tag `results-v4`, compile `paper/sn-article.tex` with `pdflatex`, inspect every page, and populate Section 6.8.

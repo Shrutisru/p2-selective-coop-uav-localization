@@ -26,3 +26,9 @@
 - **W8:** Added `paper/JOURNAL_COMPARISON.md` (recommending JINT, Q1, $0 hybrid subscription), `paper/COVER_LETTER.md`, and `paper/SUPPLEMENT.md`.
 - **W9:** Added `paper/HOSTILE_REVIEWS.md` and re-verified `paper/scripts/check_numbers.py` (8/8 SHA-256 hashes, 0 table mismatches, 0 unresolved `\ref`/`\cite`).
 
+## Fix Round 1 & Add-On (`prereg-v4`)
+- Force-added `results/v3/` CSVs/JSONs/MD into git and extended `paper/scripts/check_numbers.py` to cover `v4` hashes, Section 6.7, Tables 12–13, Abstract, and `HOSTILE_REVIEWS.md`.
+- Fixed `scripts/09_w6_baselines_and_sim.py`: fair shared `sig_het_cur` + with/without `AsymGate` baselines, fixed Cauchy citation, 5-seed `mean +/- SD` simulation with real `VisualReliabilityModel` detector.
+- Updated `paper/JOURNAL_COMPARISON.md` & `COVER_LETTER.md` (JINT full-OA since Sep 2024; recommended `Autonomous Robots` Hybrid $0 subscription) and `paper/DATASET_FEASIBILITY.md` (recorded opened links & `unverified` cells).
+- Added `src/fusion/anchor_aided.py`, `scripts/10_dev_anchor_aided.py`, `scripts/11_v4_single_uav_eval.py`, `results/v4/PREREGISTRATION.md` (tagged `prereg-v4`), `notebooks/v4_single_uav_colab.ipynb`, and Section 6.8 in `paper/sn-article.tex`.
+

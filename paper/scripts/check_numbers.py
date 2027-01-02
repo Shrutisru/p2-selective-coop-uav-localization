@@ -20,9 +20,9 @@ PAPER = ROOT / "paper"
 V2 = ROOT / "results" / "v2"
 
 
-def verify_prereg_hashes() -> tuple[int, int]:
-    print("=== 1. PREREGISTRATION.md SHA-256 Verification ===")
-    md = (V2 / "PREREGISTRATION.md").read_text(encoding="utf-8")
+def verify_prereg_hashes(prereg_path: Path, title: str) -> tuple[int, int]:
+    print(f"=== {title} SHA-256 Verification ===")
+    md = prereg_path.read_text(encoding="utf-8")
     pat = re.compile(r"\|\s*`([^`]+)`\s*\|\s*`([0-9a-f]{64})`\s*\|")
     rows = pat.findall(md)
     ok_count = 0
@@ -365,10 +365,64 @@ def check_sn_article_structural() -> list[str]:
     return issues
 
 
-def main() -> int:
-    ok_h, tot_h = verify_prereg_hashes()
+def check_v3_and_prose() -> list[str]:
+    """Verify Section 6.7, Tables 12-13, Abstract, and HOSTILE_REVIEWS.md against results/v2 & v3."""
+    mismatches: list[str] = []
+    tex = (PAPER / "sn-article.tex").read_text(encoding="utf-8")
+    hostile = (PAPER / "HOSTILE_REVIEWS.md").read_text(encoding="utf-8")
+    t5_stats = pd.read_csv(V2 / "task5" / "task5_confirmatory_stats.csv")
 
-    print("=== 2. LaTeX Table Verification Against results/v2/ CSVs ===")
+    # Abstract key numbers against task5_confirmatory_stats.csv
+    ind = t5_stats[t5_stats["method_b"] == "Independent VO"].iloc[0]
+    sft_rmse = t5_stats[(t5_stats["method_b"] == "Soft-Weighted +AsymGate +Het") & (t5_stats["metric"] == "agg_rmse")].iloc[0]
+    sft_pr3 = t5_stats[(t5_stats["method_b"] == "Soft-Weighted +AsymGate +Het") & (t5_stats["metric"] == "abs_pr3_err")].iloc[0]
+    sft_leak = t5_stats[(t5_stats["method_b"] == "Soft-Weighted +AsymGate +Het") & (t5_stats["metric"] == "cf_iso_leak_rmse")].iloc[0]
+
+    for label, val in [
+        ("Abstract Indep RMSE a", f"{ind['mean_a']:.3f}"),
+        ("Abstract Indep RMSE b", f"{ind['mean_b']:.3f}"),
+        ("Abstract PR3 a", f"{sft_pr3['mean_a']:.3f}"),
+        ("Abstract PR3 b", f"{sft_pr3['mean_b']:.3f}"),
+        ("Abstract Leak a", f"{sft_leak['mean_a']:.3f}"),
+        ("Abstract Leak b", f"{sft_leak['mean_b']:.3f}"),
+        ("Abstract RMSE p_holm", f"{sft_rmse['p_holm']:.3f}"),
+    ]:
+        if val not in tex:
+            mismatches.append(f"sn-article.tex missing {label}={val}")
+
+    # Verify results/v3/posthoc & w6 numbers in Section 6.7 and HOSTILE_REVIEWS.md
+    v3_ph = ROOT / "results" / "v3" / "posthoc"
+    v3_w6 = ROOT / "results" / "v3" / "w6"
+    zoh = pd.read_csv(v3_ph / "pilot_causal_zoh_vs_interp.csv")
+    zoh_nr = zoh[zoh["method"] == "v4-NoRec"].groupby("resampling")[["agg_rmse", "abs_pr3_err"]].mean()
+    for resamp in ("interp", "causal_zoh"):
+        r_s = f"{zoh_nr.loc[resamp, 'agg_rmse']:.3f}"
+        p_s = f"{zoh_nr.loc[resamp, 'abs_pr3_err']:.3f}"
+        if r_s not in tex or p_s not in tex:
+            mismatches.append(f"Section 6.7/Table 12 missing ZOH/interp ({resamp}): rmse={r_s}, pr3={p_s}")
+        if resamp == "causal_zoh" and r_s not in hostile:
+            mismatches.append(f"HOSTILE_REVIEWS.md missing causal_zoh rmse={r_s}")
+
+    cov = pd.read_csv(v3_ph / "pilot_cov_inflation_sweep.csv").set_index("vo_sigma_mult")
+    if f"{cov.loc[3.0, 'agg_rmse']:.3f}" not in tex or f"{cov.loc[3.0, 'anees_peer']:.2f}" not in tex:
+        mismatches.append("Section 6.7/Table 12 missing 3x covariance inflation numbers")
+    if f"{cov.loc[3.0, 'anees_peer']:.2f}" not in hostile:
+        mismatches.append("HOSTILE_REVIEWS.md missing 3x ANEES=1.25")
+
+    sim = pd.read_csv(v3_w6 / "sim_scalability_gt3_uavs.csv")
+    sim15 = sim[(sim["n_uav"] == 15) & (sim["method"] == "OASA-EKF (v4-NoRec)")]["agg_rmse"]
+    s15_mean = f"{sim15.mean():.3f}"
+    if s15_mean not in tex:
+        mismatches.append(f"Table 13 missing N=15 OASA-EKF mean={s15_mean}")
+
+    return mismatches
+
+
+def main() -> int:
+    ok_h2, tot_h2 = verify_prereg_hashes(V2 / "PREREGISTRATION.md", "1a. v2 PREREGISTRATION.md")
+    ok_h4, tot_h4 = verify_prereg_hashes(ROOT / "results" / "v4" / "PREREGISTRATION.md", "1b. v4 PREREGISTRATION.md")
+
+    print("=== 2. LaTeX Table Verification Against results/v2/ & v3/ CSVs ===")
     all_mismatches: list[str] = []
     for name, fn in [
         ("table1.tex", check_table1_unseen),
@@ -378,6 +432,7 @@ def main() -> int:
         ("table6.tex", check_table6),
         ("table7.tex", check_table7),
         ("table8-10.tex", check_table8_9_10),
+        ("sec6.7/abs/v3", check_v3_and_prose),
     ]:
         mm = fn()
         print(f"  {name:<14}: {len(mm)} mismatch(es)")
@@ -391,7 +446,7 @@ def main() -> int:
     for iss in struct_issues:
         print(f"    - {iss}")
 
-    return 0 if (ok_h == tot_h and not all_mismatches) else 1
+    return 0 if (ok_h2 == tot_h2 and ok_h4 == tot_h4 and not all_mismatches) else 1
 
 
 if __name__ == "__main__":
