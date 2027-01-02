@@ -1,0 +1,11 @@
+{
+  "hardware_cpu": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.9",
+  "cpu_cores": 12,
+  "n_steps": 603,
+  "mean_total_ms": 162.22091499948874,
+  "std_total_ms": 15.333609471352512,
+  "ms_per_step": 0.2690230762843926,
+  "hz": 3717.153241318485
+}

@@ -1,0 +1,2 @@
+seq,dur_s,n_uwb_cal,n_uwb_hold,uwb_sigma,vo_sigma,uwb_var_geom,uwb_var_rf_mean,uwb_het_coef_std,uwb_het_coef_negfpp,cv_alpha,cv_sig_a,cv_v0,clean_vo_hold_rmse_ifo001,clean_vo_hold_rmse_ifo002,clean_vo_hold_rmse_ifo003
+default_3_random_0,80.4,693,1983,0.3469,0.008,0.08812,0.03223,0.4349,0.0,0.9709,0.337,0.25,0.4393,0.4657,0.406
